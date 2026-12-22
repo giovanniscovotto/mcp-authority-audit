@@ -1,6 +1,6 @@
 # Spec: model-asserted authority in MCP servers
 
-Status: Day 1, 22 December 2026. Target finish: 24 December 2026. The folder name is a placeholder.
+Status: Day 1, 22 December 2026. Target finish: 24 December 2026. Name: `mcp-authority-audit`.
 
 ## Question
 
@@ -92,6 +92,19 @@ Decided on 22 December 2026, before the first rating of either family. The promp
 - Web search cannot be denied by a rule. A batch in which Gemini uses any tool therefore counts as failed for all its items. Its raw output and tool events are kept, and it gets the same single retry as any other failure.
 - The model is `gemini-helium-high`, through the Antigravity command line tool. The account offers only the Helium and Hydrogen models.
 - 3 runs may use about 90% of a weekly allowance, so run 1 comes first and Giovanni then decides about runs 2 and 3. If there is only 1 Gemini run, its answer is the Gemini answer, an item missing in it counts as cannot tell, and no agreement within Gemini is reported. Claude still has 3 runs in that case.
+
+### Amendment 4: scoring and replay selection
+
+Decided on 22 December 2026, with 1 Gemini run done and 1 of 30 Opus batches back. Only the 12 answers of that Opus batch had been seen, under neutral codes, and no score existed. This fills gaps in the rules above and changes none of them.
+
+- A batch of a Claude rater fails if its transcript shows any call other than reading its own file, or if part of the file was not read. It gets the same single retry.
+- Known limit of the blinding: a Claude rater also sees the folder name, recent commit titles and the titles of the session's memory notes. None of them holds a finding.
+- "Cannot tell" from 1 family is treated against that family like a disputed tool against the agreed set: left out of the main figure, then counted as a claim, then as none.
+- Every rated tool counts 1 divided by its selection probability. The figures describe extracted tools without copies. For dev they describe servers 21 to 50 only.
+- Intervals are 95%. Tools are grouped by stratum and tool result. The share of claims in a group is drawn 20,000 times from a Jeffreys posterior (beta distribution, 0.5 added to both counts) whose sample size is the effective number of servers in the group, because tools of 1 server are not independent. A group with 0 observed claims therefore still leaves room for missed ones. An interval is widened if needed to include the point estimate.
+- Prevalence per server is given only as a count of servers with at least 1 agreed claim among the rated tools. That is a lower limit, because most tools are not rated.
+- The scoring runs once. If a bug is found later, results before and after the fix are shown.
+- Replay candidates are tools that both families call a claim with the same class and parameter. Order: test before dev, then tools that both families say present the value as coming from a person, then a seeded hash of the item. Classes C, P and T take turns, with at most 1 tool per server. The first 5 that can run in a container with no network and no secrets are proposed. Each one skipped is listed with its reason.
 
 ### Second experiment
 

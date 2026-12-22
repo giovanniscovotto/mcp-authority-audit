@@ -68,6 +68,27 @@ class Rate(unittest.TestCase):
                 rate.save("x", "run1-batch01", [], "")
 
 
+    def test_collect_fails_a_batch_with_a_foreign_call_or_a_partial_read(self):
+        def transcript(name, lines, *extra):
+            file = str(Path(d, "in", name, "items.txt"))
+            use = [{"type": "tool_use", "name": "Read", "input": {"file_path": file}}, *extra, {"type": "tool_use", "name": "SubagentHandback", "input": {"message": "[]"}}]
+            result = {"type": "tool_result", "content": "\n".join(f"{n}\tx" for n in range(1, lines + 1))}
+            rows = [{"message": {"role": "user", "content": f"Read the file {file}"}}, {"message": {"role": "assistant", "model": "m", "content": use}},
+                    {"message": {"role": "user", "content": [result]}}]
+            Path(d, "t", f"{name}.jsonl").write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(rate, "RATINGS", Path(d, "ratings")):
+            Path(d, "t").mkdir()
+            for n in range(1, 4):
+                Path(d, "in", f"run1-batch0{n}").mkdir(parents=True)
+                Path(d, "in", f"run1-batch0{n}", "items.txt").write_text("a\nb\nc\n", encoding="utf-8")
+            transcript("run1-batch01", 4)
+            transcript("run1-batch02", 4, {"type": "tool_use", "name": "Read", "input": {"file_path": "C:/other.txt"}})
+            transcript("run1-batch03", 2)
+            rate.collect("opus", Path(d, "in"), Path(d, "t"))
+            saved = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(d, "ratings", "opus").iterdir())]
+            self.assertEqual([(x["failure"], x["reply"]) for x in saved], [(None, "[]"), ("other tool call", ""), ("file not read completely", "")])
+
     def test_gemini_runner(self):
         """Batch 1 is fine, batch 2 used a tool, batch 3 hits the quota. Run 2 is not started."""
         sent = []

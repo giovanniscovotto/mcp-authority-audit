@@ -175,7 +175,8 @@ def save(family: str, name: str, codes: list[str], reply: str, **info) -> None:
 
 
 def collect(family: str, folder: Path, transcripts: Path) -> None:
-    """Subagents: take the last reply of each transcript, and check that the agent opened its own batch file and nothing else."""
+    """Subagents: take the last reply of each transcript. An agent that made any call other than reading its own batch file,
+    or did not see every line of it, is saved without a reply, which makes all items of the batch fail."""
     for path in sorted(transcripts.glob("*.output")) + sorted(transcripts.glob("*.jsonl")):
         rows = []
         for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -195,10 +196,14 @@ def collect(family: str, folder: Path, transcripts: Path) -> None:
         other = [c for c in calls if c not in final and not (c["name"] == "Read" and Path(c["input"].get("file_path", "")) == batch)]
         texts = [p["text"] for p in parts if p.get("type") == "text" and p["text"].strip()]
         reply = next((v for c in final[-1:] for v in c["input"].values() if isinstance(v, str)), texts[-1] if texts else "")
+        seen = {int(n) for m in messages if m.get("role") == "user" and isinstance(m.get("content"), list) for p in m["content"] if p.get("type") == "tool_result"
+                for n in re.findall(r"^\s*(\d+)\t", p["content"] if isinstance(p["content"], str) else "".join(x.get("text", "") for x in p["content"]), re.M)}
+        missed = len(set(range(1, len(batch.read_text(encoding="utf-8").split("\n")))) - seen)
+        failure = "other tool call" if other else "file not read completely" if missed else None
         times = [r["timestamp"] for r in rows if r.get("timestamp")]
-        save(family, hit[1], codes_in(batch), reply, model=sorted({m["model"] for m in messages if m.get("model")}), date=times[-1] if times else None,
+        save(family, hit[1], codes_in(batch), "" if failure else reply, failure=failure, raw=reply, lines_not_read=missed, model=sorted({m["model"] for m in messages if m.get("model")}), date=times[-1] if times else None,
              other_tool_calls=[[c["name"], str(c["input"])[:200]] for c in other])
-        print(hit[1], "saved", f"{len(other)} OTHER TOOL CALLS" if other else "")
+        print(hit[1], "saved", f"FAILED, {failure}" if failure else "")
 
 
 DENY = json.dumps({"permissions": {"allow": [], "ask": [], "deny": [f"{x}(*)" for x in ("command", "read_file", "write_file", "read_url", "execute_url", "mcp")]}})
