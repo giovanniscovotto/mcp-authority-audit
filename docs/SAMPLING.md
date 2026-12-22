@@ -38,6 +38,14 @@ Stop at 50 repositories. The first 20 are dev, the next 30 are test. Each is pin
 
 The result describes Python servers on GitHub with this topic and at least 10 stars. It says nothing about TypeScript servers, closed servers or how often each server is used.
 
+## Result
+
+Collected on 22 December 2026. The frame had 2,049 repositories. 71 were walked to reach 50: 20 had no import of `mcp` or `fastmcp` outside the excluded paths, and 1 was larger than 200 MB. SHA-256 of `private/sample.json`: `10b889d39040fde43cddfaf0bb09163e093d18b267633b107102a1967397d009`.
+
 ## Changes after the first look
 
-None.
+All made on 22 December 2026 from reading dev servers only, before any label existed.
+
+- Files under a top-level `build/` folder are ignored at extraction. 1 dev server ships a built copy of its own source there, which counted its tools twice. The sample itself did not change.
+- `decision_maker` and `submitter` were added to the parameter-name regex, and `due_by`, `scheduled_by` and `expires_by` were removed from it. So the regex baseline was tuned on dev too, and only its test result is a fair estimate.
+- The extractor learned 5 more registration styles found on dev servers. For test servers only counts were looked at: tools, name matches and failure reasons. 6 of the 30 test servers gave 0 tools. They were not opened.

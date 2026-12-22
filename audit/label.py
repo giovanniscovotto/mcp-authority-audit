@@ -19,8 +19,8 @@ from audit.flow import name_class
 from audit.run import sample
 
 SEED = "labels-2026-12-22"
-TARGET = {("dev", True): 24, ("dev", False): 16, ("test", True): 44, ("test", False): 36}
-PER_SERVER = 4  # per stratum, so that 1 server with hundreds of tools does not fill the sample
+TARGET = {("dev", True): 24, ("dev", False): 18, ("test", True): 44, ("test", False): 40}
+PER_SERVER = {True: 8, False: 4}  # by name match, so that 1 server with hundreds of tools does not fill the sample
 ITEMS, KEY, LABELS = PRIVATE / "label_items.jsonl", PRIVATE / "label_key.json", PRIVATE / "labels.jsonl"
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069]")
 
@@ -62,7 +62,7 @@ def prepare():
         # equal rounds over the servers: 1 from each, then a second from each, up to the cap
         order = {r: rng.sample(p, len(p)) for r, p in sorted(pools.items())}
         picked = []
-        for k in range(PER_SERVER):
+        for k in range(PER_SERVER[stratum]):
             round_ = [r for r in order if len(order[r]) > k]
             rng.shuffle(round_)
             picked += [order[r][k] for r in round_]

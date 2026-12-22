@@ -2,7 +2,7 @@
 name = "mcp-authority-audit"
 version = "0.1.0"
 description = "Finds MCP tools that accept identity or human consent as an argument written by the model"
-requires-python = ">=3.12"
+requires-python = ">=3.14"  # ast.parse only reads syntax up to its own version
 dependencies = []  # collect, extract and flow use the standard library only
 
 [dependency-groups]

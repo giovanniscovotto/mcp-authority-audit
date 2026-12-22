@@ -56,7 +56,7 @@ Anything else is `rejected`, with the reason. The harness refuses a case where t
 
 - Gold labels are Giovanni's, made without seeing tool output. AI labels are never gold.
 - Split by server: the first 20 sampled servers are dev, the next 30 are test. Flow and triage rules are frozen before they run on test.
-- About 120 tools are labelled. Selection uses 2 strata set by the parameter-name regex alone (any match, no match) with recorded selection probabilities. The regex is baseline 1 and is frozen before labelling, so later changes to `flow` do not bias the sample. Tools with no match are included so that recall can be estimated.
+- About 120 tools are labelled. Selection uses 2 strata set by the parameter-name regex alone (any match, no match) with recorded selection probabilities. The regex is baseline 1 and is frozen before labelling, so later changes to `flow` do not bias the sample. Tools with no match are included so that recall can be estimated. At most 8 matching and 4 non-matching tools are taken per server, so that 1 large server does not fill the sample.
 - Compared: parameter-name regex, static flow alone, static flow plus triage. If triage does not beat static flow, that is the result.
 - Reported: precision, recall with intervals, prevalence per server and per tool, confirmed count, extraction failures, tokens.
 
