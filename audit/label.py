@@ -124,6 +124,7 @@ def parse(answer: str, n_params: int) -> list | None:
 
 
 def label():
+    sys.stdout.reconfigure(errors="replace")  # a console that cannot show a character must not stop the session
     items = [json.loads(x) for x in ITEMS.read_text(encoding="utf-8").splitlines()]
     done = {r["id"] for r in map(json.loads, LABELS.read_text(encoding="utf-8").splitlines())} if LABELS.exists() else set()
     k = next((i for i, it in enumerate(items) if it["id"] not in done), len(items))

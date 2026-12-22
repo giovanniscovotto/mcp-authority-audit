@@ -4,7 +4,7 @@ In a terminal in the project folder, run:
 
     uv run python -m audit.label
 
-It reads `private/label_items.jsonl` and shows 1 tool at a time: description, code, the functions it calls and the numbered parameters. Answers go to `private/labels.jsonl` after each item, so you can stop with `q` and continue later with the same command. Plan about 1.5 hours for all items, at 45 seconds each.
+It reads `private/label_items.jsonl` and shows 1 tool at a time: description, code, the functions it calls and the numbered parameters. Answers go to `private/labels.jsonl` after each item, so you can stop with `q` and continue later with the same command. There are 120 items. Plan about 2 hours, at 1 minute each: half of them show more than 100 lines of code and text. The first 20 are dev, the rest are test. The order inside each part is random, so if you run out of time, stopping early still leaves a usable sample.
 
 The mix of tools is not the natural one, so do not expect any particular share of `n`. Until you have finished, do not open these files: `private/label_key.json`, `private/dev.json`, `private/dev.md`, `private/test.json`, `private/test.md`.
 

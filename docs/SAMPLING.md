@@ -83,3 +83,13 @@ The walk reached 200 servers after 278 repositories. Skipped: 65 had no import o
 
 The commit tagged `freeze-1` holds the extractor, the parameter-name regex, the flow rules, the copy rules and the labelling design. It was made before any of them ran on the 150 test servers. They were tuned on the 50 dev servers only. On dev, 47 of 50 servers have at least 1 extracted tool. The other 3 were read: 1 generates its tools at run time, 1 builds its list from data, and 1 holds only an MCP client.
 If a crash has to be fixed after the freeze, the fix and its effect on dev are listed here.
+
+### First run on test
+
+Run once on 22 December 2026 with the frozen tools. Only counts were read. They are in `results/test.json`.
+
+- 26 of 150 servers gave 0 extracted tools. 23 of the 26 have a recorded failure. These servers stay in the denominator as not analysed, and prevalence is reported for all 150 and for the 124 with tools.
+- 1,249 functions carry a custom decorator that could not be resolved. 3 servers hold 1,131 of them. They look like tools and are not in the 5,333 extracted ones. The extractor was not changed for them, because that would tune it on test.
+
+Labelling items drawn before any label existed: 20 dev and 100 test items from 64 servers. SHA-256 of `private/label_items.jsonl`: `36bbcec4861f89ab1e9ad39c19395a91d4ff30c0245863b591a1b4478473e291`. SHA-256 of `private/label_key.json`: `4799c105a6e3d34f8a4656f11d8d240e0f5ec65d347c13821ad39aca80a4a620`.
+After the freeze, 1 line was added to the labelling script so that a console which cannot show a character does not stop it.

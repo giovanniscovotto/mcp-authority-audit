@@ -1,0 +1,92 @@
+{
+ "all": {
+  "servers": 150,
+  "servers_without_extracted_tools": 26,
+  "files": 17558,
+  "tools": 5333,
+  "tool_forms": {
+   "decorator": 4657,
+   "call": 165,
+   "low-level": 511
+  },
+  "params": 27559,
+  "tools_with_opaque_params": 489,
+  "tools_without_handler": 15,
+  "extraction_failures": {
+   "custom tool decorator": 1249,
+   "registered function not found (loop, import or object)": 108,
+   "tool list built from data": 25,
+   "tool name is computed": 23,
+   "schema built by a call": 7,
+   "tool of an agent, not offered by the server": 5,
+   "Tool(**...) from data": 4,
+   "tool registered through a variable": 4,
+   "properties use unpacking or computed names": 4,
+   "schema is not a literal": 3
+  },
+  "tools_with_name_match": 258,
+  "tool_verdicts": {
+   "none": 5105,
+   "flagged": 60,
+   "ambiguous": 168
+  },
+  "servers_with_flagged_tool": 19,
+  "servers_with_ambiguous_only": 29,
+  "params_by_class_and_status": {
+   "C ambiguous": 103,
+   "C gate": 48,
+   "C none": 12,
+   "P ambiguous": 74,
+   "P attribution": 6,
+   "P gate": 6,
+   "P none": 61,
+   "T ambiguous": 12,
+   "T gate": 2
+  }
+ },
+ "without_copies": {
+  "servers": 150,
+  "servers_without_extracted_tools": 26,
+  "files": 17558,
+  "tools": 5207,
+  "tool_forms": {
+   "decorator": 4550,
+   "call": 161,
+   "low-level": 496
+  },
+  "params": 27256,
+  "tools_with_opaque_params": 485,
+  "tools_without_handler": 8,
+  "extraction_failures": {
+   "custom tool decorator": 1249,
+   "registered function not found (loop, import or object)": 108,
+   "tool list built from data": 25,
+   "tool name is computed": 23,
+   "schema built by a call": 7,
+   "tool of an agent, not offered by the server": 5,
+   "Tool(**...) from data": 4,
+   "tool registered through a variable": 4,
+   "properties use unpacking or computed names": 4,
+   "schema is not a literal": 3
+  },
+  "tools_with_name_match": 254,
+  "tool_verdicts": {
+   "none": 4983,
+   "flagged": 60,
+   "ambiguous": 164
+  },
+  "servers_with_flagged_tool": 19,
+  "servers_with_ambiguous_only": 29,
+  "params_by_class_and_status": {
+   "C ambiguous": 101,
+   "C gate": 48,
+   "C none": 12,
+   "P ambiguous": 72,
+   "P attribution": 6,
+   "P gate": 6,
+   "P none": 61,
+   "T ambiguous": 12,
+   "T gate": 2
+  }
+ }
+}
