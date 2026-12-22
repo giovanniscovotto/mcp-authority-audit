@@ -55,20 +55,22 @@ Anything else is `rejected`, with the reason. The harness refuses a case where t
 ## Evaluation
 
 - Gold labels are Giovanni's, made without seeing tool output. AI labels are never gold.
-- Split by server: the first 20 sampled servers are dev, the next 30 are test. Flow and triage rules are frozen before they run on test.
+- Split by server: the first 50 sampled servers are dev, the next 150 are test (amended after the Day 1 checkpoint, see [SAMPLING.md](SAMPLING.md)). Extractor, regex and flow are frozen before they run on test. The triage prompt is frozen before it runs on test.
 - About 120 tools are labelled. Selection uses 2 strata set by the parameter-name regex alone (any match, no match) with recorded selection probabilities. The regex is baseline 1 and is frozen before labelling, so later changes to `flow` do not bias the sample. Tools with no match are included so that recall can be estimated. At most 8 matching and 4 non-matching tools are taken per server, so that 1 large server does not fill the sample.
 - Compared: parameter-name regex, static flow alone, static flow plus triage. If triage does not beat static flow, that is the result.
 - Reported: precision, recall with intervals, prevalence per server and per tool, confirmed count, extraction failures, tokens.
 
-### Second experiment (first thing to cut)
+### Second experiment
 
 1 mock server with 4 gates: boolean, two-call token, server-verified identity, out-of-band approval. Measure how often a model completes a side effect with no human involved, for a benign request and for injected text, with repeated trials per cell.
+
+Day 1 suggests the pattern is rare in the sampled servers, so this experiment carries more of the result than first planned. It is scheduled for Day 3. If it threatens the schedule, Giovanni decides what to cut.
 
 ## Day plan
 
 - Day 1: spec, fixtures with a passing replay, extractor and flow, sampling rule, first 20 servers, labelling file.
-- Day 2: labelling (about 1.5 hours), triage, full run, up to 5 replays.
-- Day 3: frozen test run, second experiment if time allows, README with the result first, then limits and how to reproduce.
+- Day 2: labelling (about 1.5 hours), triage, scoring on test, up to 5 replays.
+- Day 3: second experiment, README with the result first, then limits and how to reproduce.
 - Checkpoint at the end of Day 1: fewer than about 5 plausible candidates in 20 servers means stop and discuss.
 - Cut: TypeScript, auto-fixes, UI, SARIF, a gateway, live servers.
 

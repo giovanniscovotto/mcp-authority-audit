@@ -49,3 +49,28 @@ All made on 22 December 2026 from reading dev servers only, before any label exi
 - Files under a top-level `build/` folder are ignored at extraction. 1 dev server ships a built copy of its own source there, which counted its tools twice. The sample itself did not change.
 - `decision_maker` and `submitter` were added to the parameter-name regex, and `due_by`, `scheduled_by` and `expires_by` were removed from it. So the regex baseline was tuned on dev too, and only its test result is a fair estimate.
 - The extractor was fixed for 5 patterns found on dev servers: a byte order mark, repository-local decorators, loops over functions, unpacked properties and a handler stored next to the schema. For test servers only counts were looked at: tools, name matches and failure reasons. 6 of the 30 test servers gave 0 tools. They were not opened.
+
+## Amendment 1: 200 servers
+
+Written and committed on 22 December 2026, before any repository beyond the first 50 was selected or downloaded.
+
+Reason: the first 20 dev servers had 418 extracted tools. Static flow flagged 16 tools in 6 servers. On reading the code, 3 tools in 2 servers were clear cases (2 of the 3 are copies of 1 tool) and 9 tools in 2 servers were weak ones. That is below the checkpoint of about 5 set in the spec. 3 of 20 servers with a clear or weak case has a 95% Wilson interval of 5% to 36%, too wide to answer the question.
+
+What changes:
+
+- The sample grows from 50 to 200. The frame, the order and the eligibility rules stay the same: the walk continues where it stopped, with the frame read on 22 December. The first 50 keep their pinned commits.
+- All of the first 50 are now dev. The next 150 are test.
+- The 30 servers that were test moved to dev after some of their counts had been seen: 1,520 tools, 241 tools with a matching parameter name in 9 servers, 6 servers with 0 extracted tools, and the reasons for extraction failures. Flow was never run on them and no names were looked at. They moved because the extractor needs fixing on servers it fails on, and a server used for fixing cannot also be a fair test.
+- Extractor, regex and flow are fixed using the 50 dev servers only, then frozen in a commit named in the section on the freeze. Until that commit, nothing except collection and the file comparison below runs on the 150 test servers.
+
+This is a change of plan after looking at data. It is a decision about sample size and split, taken from dev counts, and no result from the new test servers existed when it was made.
+
+### Copies
+
+GitHub forks are already outside the frame. Copies that are not marked as forks are handled like this, by rules fixed before the new servers were collected:
+
+- Copied repository: at least 50% of its Python files of 500 bytes or more are identical to files in 1 repository earlier in the sample. It stays in the sample and is marked.
+- Copied tool, same repository: the same name (ignoring case, `-` and `_`) and at least half of all parameter names shared (Jaccard index 0.5 or more, 2 tools without parameters count as shared).
+- Copied tool, different repositories: the same name, the same parameter names and an identical syntax tree of the handling code.
+
+The first tool of each group, in sample order, stands for the group. Prevalence is reported twice: over all servers and tools, and without copied repositories and copied tools. Labelling items are drawn from the first tool of each group, and a copy inherits its label.

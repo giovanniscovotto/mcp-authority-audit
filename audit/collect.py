@@ -20,7 +20,7 @@ PRIVATE = Path(__file__).resolve().parent.parent / "private"
 SEED = "mcp-authority-audit-2026-12-22"
 QUERY = "topic:mcp-server language:Python fork:false archived:false pushed:>=2025-12-22"
 STARS = ["10..11", "12..14", "15..18", "19..25", "26..40", "41..70", "71..150", "151..500", ">=501"]
-SIZE, DEV, MAX_KB = 50, 20, 200 * 1024
+SIZE, DEV, MAX_KB = 200, 50, 200 * 1024
 SKIP_DIRS = {"test", "tests", "testing", "example", "examples", "doc", "docs", "demo", "demos", "benchmark", "benchmarks",
              "venv", ".venv", "site-packages", "node_modules", "vendor", "third_party"}
 IMPORTS = re.compile(r"^\s*(?:from|import)\s+(?:mcp|fastmcp)\b", re.M)
@@ -92,6 +92,18 @@ def check(repo: dict) -> dict:
     return row
 
 
+def mark_copies(walked: list[dict]) -> None:
+    """Copied repository: half or more of its Python files (500 bytes or more) are in 1 earlier repository."""
+    seen: list[tuple[str, set]] = []
+    for row in walked:
+        if row["skip"]:
+            continue
+        with zipfile.ZipFile(PRIVATE / "src" / row["zip"]) as z:
+            files = {hashlib.sha256(z.read(i)).digest() for i in z.infolist() if i.file_size >= 500}
+        row["copy_of"] = next((name for name, other in seen if files and len(files & other) * 2 >= len(files)), None)
+        seen.append((row["repo"], files))
+
+
 def main():
     (PRIVATE / "src").mkdir(parents=True, exist_ok=True)
     frame_file = PRIVATE / "frame.json"
@@ -99,10 +111,14 @@ def main():
         frame_file.write_text(json.dumps({"read_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "query": QUERY, "repos": frame()}, indent=1), encoding="utf-8")
     repos = json.loads(frame_file.read_text(encoding="utf-8"))["repos"]
     print(f"frame: {len(repos)} repositories", flush=True)
-    walked, taken, owners, i = [], 0, set(), 0
+    sample_file = PRIVATE / "sample.json"
+    walked = json.loads(sample_file.read_text(encoding="utf-8")) if sample_file.exists() else []  # continue the walk
+    kept = [r for r in walked if not r["skip"]]
+    taken, owners, i = len(kept), {r["repo"].split("/")[0].lower() for r in kept}, len(walked)
+    assert [r["repo"] for r in walked] == [r["full_name"] for r in repos[:i]], "sample does not follow the frame order"
     with ThreadPoolExecutor(8) as pool:
-        while taken < SIZE:  # downloads run ahead in batches of 8, decisions are made strictly in order
-            batch, i = repos[i:i + 8], i + 8
+        while taken < SIZE:  # downloads run ahead in batches of 16, decisions are made strictly in order
+            batch, i = repos[i:i + 16], i + 16
             for repo, row in zip(batch, pool.map(check, batch)):
                 owner = repo["full_name"].split("/")[0].lower()
                 if taken == SIZE:
@@ -112,16 +128,19 @@ def main():
                 if not row["skip"]:
                     taken += 1
                     owners.add(owner)
-                    row["split"] = "dev" if taken <= DEV else "test"
                 walked.append(row)
             print(f"walked {len(walked)}, taken {taken}", flush=True)
+    mark_copies(walked)
+    for n, row in enumerate((r for r in walked if not r["skip"]), 1):
+        row["split"] = "dev" if n <= DEV else "test"
     data = json.dumps(walked, indent=1)
-    (PRIVATE / "sample.json").write_text(data, encoding="utf-8", newline="\n")
+    sample_file.write_text(data, encoding="utf-8", newline="\n")
     skips: dict[str, int] = {}
     for r in walked:
         if r["skip"]:
             skips[r["skip"].split(":")[0]] = skips.get(r["skip"].split(":")[0], 0) + 1
     print(json.dumps({"frame": len(repos), "walked": len(walked), "taken": taken, "skipped": skips,
+                      "copied_repositories": sum(bool(r.get("copy_of")) for r in walked),
                       "sample_sha256": hashlib.sha256(data.encode()).hexdigest()}, indent=1))
 
 
