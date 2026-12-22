@@ -42,5 +42,6 @@ Both families agree on all 20: 7 claims, 13 none. Precision is 76% for the regex
 - The weights of the drawn tools do not add up to the known number of tools: 2,359 against 4,362 in the largest test group. This is chance from drawing few servers. Checked after scoring, outside the fixed rules: with weights scaled to the known sizes, test precision is 60% for flow and 21% for the regex, recall 63% and 93%, prevalence 1.1%.
 - Only extracted tools are covered. 26 of 150 test servers gave none.
 - 1 rated tool shows its repository name inside its own code.
+- Found after scoring: a plugin of mine for writing minimal code added its instructions to all 31 Claude rater agents. They do not mention the study or the classes, but I cannot rule out an effect. The labels were not redone.
 
 An independent script recomputed the test and dev point estimates from the raw replies and got the same values.
