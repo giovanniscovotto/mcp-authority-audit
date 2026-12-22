@@ -93,3 +93,5 @@ Run once on 22 December 2026 with the frozen tools. Only counts were read. They 
 
 Labelling items drawn before any label existed: 20 dev and 100 test items from 64 servers. SHA-256 of `private/label_items.jsonl`: `36bbcec4861f89ab1e9ad39c19395a91d4ff30c0245863b591a1b4478473e291`. SHA-256 of `private/label_key.json`: `4799c105a6e3d34f8a4656f11d8d240e0f5ec65d347c13821ad39aca80a4a620`.
 After the freeze, 1 line was added to the labelling script so that a console which cannot show a character does not stop it.
+
+AI ratings, Gemini run 1: rated once on 22 December 2026 with `gemini-helium-high`, 10 batches, 120 of 120 answers valid, no failure and no tool event. Only validity was read. It took the weekly allowance from 86% to 26%, more than amendment 3 expected. SHA-256 of the 10 raw outputs, joined in name order: `d6dc1caafe8b9b36b300ac8c5d3d7d74ce9effa01bc82e5f13d719b95dc96a62`.
