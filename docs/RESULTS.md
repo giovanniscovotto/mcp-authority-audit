@@ -1,6 +1,6 @@
 # Results against AI reference labels
 
-Scored once on 22 December 2026 with the rules in [SPEC.md](SPEC.md), amendments 2 to 4. All numbers are in `results/score.json` unless marked otherwise. The labels come from 2 language models. No human checked them, and no finding here is confirmed.
+Scored once on 22 December 2026 with the rules in [SPEC.md](SPEC.md), amendments 2 to 4. All numbers are in `results/score.json` unless marked otherwise. The labels come from 2 language models. No human checked them. 5 of the agreed claims were replayed later: 4 confirmed, 1 rejected, see [REPLAYS.md](REPLAYS.md).
 
 ## Test: 100 rated tools from 52 servers
 
