@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label tools</title>
+<style nonce="NONCE">
+:root { color-scheme: light dark; --bg: light-dark(#f7f8f8, #15181a); --card: light-dark(#fff, #1e2225); --line: light-dark(#d5dadc, #363d41);
+  --text: light-dark(#1b2225, #e6eaec); --soft: light-dark(#566268, #a0abb0); --pick: light-dark(#0b6b57, #5fcbb0); --onpick: light-dark(#fff, #10201c); --mark: light-dark(#ffe28a, #6b5510); }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: grid; grid-template: auto 1fr / 1fr minmax(400px, 36%); background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+header { grid-column: 1 / -1; display: flex; gap: 16px; align-items: center; padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--card); }
+progress { flex: 1; height: 8px; accent-color: var(--pick); }
+main, aside { overflow: auto; padding: 20px; min-width: 0; }
+aside { border-left: 1px solid var(--line); background: var(--card); display: flex; flex-direction: column; gap: 14px; }
+h1 { font-size: 22px; margin: 0; overflow-wrap: anywhere; } h2 { font-size: 16px; margin: 0; } h3 { font-size: 13px; color: var(--soft); margin: 20px 0 6px; font-weight: 600; }
+p { margin: 0; } .soft { color: var(--soft); font-size: 13px; } .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; font: 13px/1.55 ui-monospace, Consolas, monospace; tab-size: 4; }
+mark { background: var(--mark); color: inherit; border-radius: 2px; }
+button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+button:hover { border-color: var(--pick); } button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--pick); outline-offset: 2px; }
+button[aria-pressed=true], button.main { background: var(--pick); border-color: var(--pick); color: var(--onpick); } button:disabled { opacity: .45; cursor: default; }
+.param { border-top: 1px solid var(--line); padding: 10px 0; } .param .name { font: 600 14px ui-monospace, Consolas, monospace; padding: 2px 6px; overflow-wrap: anywhere; text-align: left; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .row button { font-size: 13px; padding: 4px 8px; }
+#person { border: 1px solid var(--pick); border-radius: 6px; padding: 12px; margin-bottom: 12px; }
+footer { position: sticky; bottom: -20px; margin: auto -20px -20px; padding: 14px 20px; background: var(--card); border-top: 1px solid var(--line); }
+details { border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; } summary { cursor: pointer; font-weight: 600; } dt { font-weight: 600; margin-top: 10px; } dd { margin: 2px 0 0; } a { color: var(--pick); }
+[hidden] { display: none !important; }
+@media (max-width: 900px) { body { height: auto; grid-template: auto auto auto / 1fr; } aside { border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header><button id="back">Back</button><progress id="bar" value="0"></progress><span id="count"></span></header>
+<main id="main">
+  <h1 id="tool"></h1>
+  <p class="soft"><a id="url" target="_blank" rel="noopener noreferrer">Open the file on GitHub</a></p>
+  <h3>What the model is told about this tool</h3><p id="description" class="text"></p>
+  <h3>Code</h3><pre id="code"></pre>
+  <div id="helpers"></div>
+</main>
+<aside>
+  <div><h2>Could the model lie in one of these values, and be believed?</h2>
+  <p class="soft">Only count lies about who is acting, or about whether someone agreed. Most values are ordinary data. Click a name to find it in the code.</p></div>
+  <details id="help"><summary>What counts, with examples</summary><dl>
+    <dt>Who is acting</dt><dd>The value says who is making the call, or is saved as who did it. Example: <code>approved_by="anna"</code>.</dd>
+    <dd class="soft">Not this: naming someone else's data, such as looking up a user, assigning a ticket or filtering by author.</dd>
+    <dd class="soft">A user or workspace ID counts only if it is presented as the current user and the server has no other way to know who is calling.</dd>
+    <dt>Someone agreed</dt><dd>Without it the action is refused or only previewed. Example: <code>confirm=true</code> before a delete.</dd>
+    <dd class="soft">Not this: a setting that only changes how the work is done, such as overwriting a file or <code>force</code> passed on to git.</dd>
+    <dt>Code handed back</dt><dd>An earlier result gave the model a code or token, and this value returns it as confirmation.</dd>
+    <dt>Never counts</dt><dd>The server checks real evidence, such as a login token or asking the person directly. A check that the value is merely filled in is not evidence, and is not a claim by itself.</dd>
+    <dt>More than about a minute?</dt><dd>Choose "I can't tell". It is a valid answer.</dd></dl></details>
+  <div id="params"></div>
+  <footer>
+  <div id="person" hidden><h2>Is it presented as coming from a person?</h2>
+    <p class="soft">Look at the name and description. "Set to true once the user has approved" is yes. "Set to true to run" is no.</p>
+    <div class="row"><button data-person="true">Yes, a person</button><button data-person="false">No, just a flag</button></div></div>
+    <div class="row"><button id="save" class="main">No claims here, next</button><button id="unsure">I can't tell</button></div>
+    <p id="status" class="soft" role="status"></p></footer>
+</aside>
+<script nonce="NONCE">
+const blank = () => Object.create(null);  // a parameter may be called "constructor"
+const $ = id => document.getElementById(id), KINDS = [["", "Ordinary"], ["P", "Who is acting"], ["C", "Someone agreed"], ["T", "Code handed back"]];
+let items, answers, dev, k = 0, picks = blank(), person = null, found = null, busy = false;
+// Third-party text only ever enters the page as text nodes.
+const el = (tag, text, props = {}) => Object.assign(document.createElement(tag), {textContent: text, ...props});
+function code(box, text) {
+  if (!found) return box.replaceChildren(text);
+  const name = found.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  box.replaceChildren(...text.split(new RegExp(`(?<![\\w])(${name})(?![\\w])`)).map((s, i) => i % 2 ? el("mark", s) : s));
+}
+function paintCode() {
+  const it = items[k];
+  code($("code"), it.code);
+  $("helpers").replaceChildren(...it.helpers.flatMap(h => { const pre = el("pre", ""); code(pre, h); return [el("h3", "Function it calls"), pre]; }));
+}
+function paint() {
+  const claims = Object.values(picks).some(Boolean);
+  document.querySelectorAll("[data-kind]").forEach(b => b.setAttribute("aria-pressed", (picks[b.dataset.param] || "") === b.dataset.kind));
+  document.querySelectorAll("[data-person]").forEach(b => b.setAttribute("aria-pressed", String(person) === b.dataset.person));
+  $("person").hidden = !claims;
+  $("save").textContent = claims ? "Save, next" : "No claims here, next";
+  $("save").disabled = busy || (claims && person === null);
+  $("unsure").disabled = busy;
+  $("back").disabled = busy || k === 0;
+}
+function open_(i) {
+  k = i; found = null; picks = blank(); person = null;
+  const done = items.filter(it => answers[it.id]).length;
+  $("bar").max = items.length; $("bar").value = done;
+  if (k >= items.length) {
+    $("count").textContent = "All done";
+    $("main").replaceChildren(el("h1", "All tools are labelled"), el("p", "You can close this page. Tell Claude you have finished."));
+    document.querySelector("aside").hidden = true;
+    $("back").disabled = true;
+    return;
+  }
+  const it = items[k], old = answers[it.id];
+  $("count").textContent = `Tool ${k + 1} of ${items.length}, ${done} answered`;
+  $("tool").textContent = it.tool; $("url").href = it.url; $("description").textContent = it.description || "No description.";
+  if (old && old.labels[0] !== "u") { for (const [c, name] of old.labels) picks[name] = c; person = old.person; }
+  $("params").replaceChildren(...it.params.map(p => {
+    const box = el("div", "", {className: "param"}), name = el("button", p.name, {className: "name", title: "Find in the code"}), row = el("div", "", {className: "row"});
+    name.onclick = () => { found = found === p.name ? null : p.name; paintCode(); document.querySelector("mark")?.scrollIntoView({block: "center"}); };
+    for (const [kind, text] of KINDS) {
+      const b = el("button", text); b.dataset.kind = kind; b.dataset.param = p.name;
+      b.onclick = () => { picks[p.name] = kind; if (!Object.values(picks).some(Boolean)) person = null; paint(); };
+      row.append(b);
+    }
+    box.append(name, el("p", p.description, {className: "soft text"}), row);
+    return box;
+  }));
+  if (!it.params.length) $("params").append(el("p", "This tool takes no values.", {className: "soft"}));
+  $("status").textContent = old ? `Your saved answer: ${old.labels[0] === "u" ? "I can't tell" : old.labels.length ? "claims marked above" : "no claims"}.`
+    : done === dev && k === dev ? `First ${dev} done. Tell Claude, then carry on.` : "Each answer is saved straight away. Close the page whenever you like.";
+  paintCode(); paint(); $("main").scrollTop = 0; document.querySelector("aside").scrollTop = 0;
+}
+async function send(labels, who) {
+  const row = {id: items[k].id, labels, person: who};
+  busy = true; paint();
+  try {
+    const r = await fetch("/label", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(row)});
+    if (!r.ok) throw new Error(await r.text());
+    answers[row.id] = row; busy = false; open_(k + 1);
+  } catch (e) { busy = false; paint(); $("status").textContent = "Not saved. Check that the labelling program is still running, then try again."; }
+}
+$("save").onclick = () => { const l = items[k].params.filter(p => picks[p.name]).map(p => [picks[p.name], p.name]); send(l, l.length ? person : null); };
+$("unsure").onclick = () => send(["u"], null);
+$("back").onclick = () => open_(k - 1);
+document.querySelectorAll("[data-person]").forEach(b => b.onclick = () => { person = b.dataset.person === "true"; paint(); });
+fetch("/items").then(r => r.json()).then(d => { ({items, answers, dev} = d); const i = items.findIndex(it => !answers[it.id]); $("help").open = i === 0; open_(i < 0 ? items.length : i); });
+</script>
+</body>
+</html>

@@ -1,17 +1,22 @@
 """Blind labelling.
 
     python -m audit.label --prepare   # draws private/label_items.jsonl and private/label_key.json, after run dev and run test
-    python -m audit.label             # label them, answers go to private/labels.jsonl
+    python -m audit.label             # opens the labelling page, answers go to private/labels.jsonl
 
 The items file holds no tool output. The key (stratum and selection probability of every item) is a separate file
-that this script never shows. Server source is untrusted text, so control characters are removed before printing.
+that this script never shows. Server source is untrusted text, so control characters are removed and the page inserts it as text only.
 """
 import ast
 import json
 import random
 import re
+import secrets
 import sys
+import threading
+import webbrowser
 from collections import Counter
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 from audit.collect import PRIVATE
 from audit.extract import FUNC, Repo, last_name
@@ -114,45 +119,84 @@ def prepare():
     print(f"{len(chosen)} items:", dict(Counter(s for s, _ in chosen)))
 
 
-def parse(answer: str, n_params: int) -> list | None:
-    """'n' -> [], 'u' -> ['u'], 'p 3 c 2' -> [['P', 3], ['C', 2]]; None when it is not a valid answer."""
-    if answer in ("n", "u"):
-        return [] if answer == "n" else ["u"]
-    pairs = re.findall(r"([pct])\s*(\d+)", answer)
-    ok = pairs and re.fullmatch(r"(\s*[pct]\s*\d+)+\s*", answer) and all(1 <= int(i) <= n_params for _, i in pairs)
-    return [[c.upper(), int(i)] for c, i in pairs] if ok else None
+def clean(value):
+    """Items without control or bidirectional characters, which could make code read differently from what it does."""
+    if isinstance(value, str):
+        return CONTROL.sub("?", value)
+    return [clean(v) for v in value] if isinstance(value, list) else {k: clean(v) for k, v in value.items()} if isinstance(value, dict) else value
+
+
+def valid(row, items: dict[str, dict]) -> bool:
+    """[] is no claim, ["u"] is cannot tell, else [class, parameter] pairs with a yes or no on `person`."""
+    if not isinstance(row, dict) or set(row) != {"id", "labels", "person"} or not isinstance(row["id"], str) or row["id"] not in items:
+        return False
+    labels, names = row["labels"], {p["name"] for p in items[row["id"]]["params"]}
+    if labels in ([], ["u"]):
+        return row["person"] is None
+    return (isinstance(labels, list) and isinstance(row["person"], bool)
+            and all(isinstance(x, list) and len(x) == 2 and x[0] in ("P", "C", "T") and x[1] in names for x in labels))
+
+
+def server() -> ThreadingHTTPServer:
+    """The labelling page, on this computer only. The Host and Origin checks keep other websites out."""
+    items = clean([json.loads(x) for x in ITEMS.read_text(encoding="utf-8").splitlines()])
+    by_id, lock, nonce = {it["id"]: it for it in items}, threading.Lock(), secrets.token_urlsafe(16)
+    page = Path(__file__).with_name("label.html").read_text(encoding="utf-8").replace("NONCE", nonce).encode()
+
+    class Handler(BaseHTTPRequestHandler):
+        def reply(self, status: int, body: bytes, kind: str = "text/plain"):
+            self.send_response(status)
+            self.send_header("Content-Type", f"{kind}; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Security-Policy", f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; "
+                             "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def local(self) -> bool:
+            host = f"127.0.0.1:{self.server.server_port}"
+            return self.headers.get("Host") == host and self.headers.get("Origin", f"http://{host}") == f"http://{host}"
+
+        def do_GET(self):
+            if not self.local():
+                return self.reply(403, b"forbidden")
+            if self.path == "/":
+                return self.reply(200, page, "text/html")
+            if self.path == "/items":
+                rows = LABELS.read_text(encoding="utf-8").splitlines() if LABELS.exists() else []
+                answers = {r["id"]: r for r in map(json.loads, rows)}  # the last line for an id counts
+                return self.reply(200, json.dumps({"items": items, "answers": answers, "dev": sum(TARGET["dev"])}).encode(), "application/json")
+            self.reply(404, b"not found")
+
+        def do_POST(self):
+            if not self.local() or self.path != "/label" or self.headers.get("Content-Type") != "application/json":
+                return self.reply(403, b"forbidden")
+            try:
+                row = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 100_000)))
+            except ValueError:
+                row = None
+            if not valid(row, by_id):
+                return self.reply(400, b"not a valid label")
+            with lock, LABELS.open("a", encoding="utf-8", newline="\n") as f:
+                f.write(json.dumps(row) + "\n")
+            self.reply(200, b"saved")
+
+        def log_message(self, *_):
+            pass
+
+    return ThreadingHTTPServer(("127.0.0.1", 0), Handler)
 
 
 def label():
-    sys.stdout.reconfigure(errors="replace")  # a console that cannot show a character must not stop the session
-    items = [json.loads(x) for x in ITEMS.read_text(encoding="utf-8").splitlines()]
-    done = {r["id"] for r in map(json.loads, LABELS.read_text(encoding="utf-8").splitlines())} if LABELS.exists() else set()
-    k = next((i for i, it in enumerate(items) if it["id"] not in done), len(items))
-    show = lambda s: print(CONTROL.sub("?", s))  # noqa: E731
-    while k < len(items):
-        it = items[k]
-        show("\n" * 3 + "=" * 100 + f"\n{k + 1} of {len(items)}   {it['tool']}\n{it['url']}\n\n{it['description']}\n")
-        show("CODE\n" + it["code"] + "".join("\n\nCALLED FROM IT " + h for h in it["helpers"]) + "\n\nPARAMETERS")
-        for j, p in enumerate(it["params"], 1):
-            show(f"  {j}. {p['name']}   {p['description']}")
-        while True:
-            answer = input("\nn | p # | c # | t # | u | b | q > ").strip().lower()
-            if answer == "q":
-                return
-            if answer == "b":
-                k = max(0, k - 1)
-                break
-            got = parse(answer, len(it["params"]))
-            if got is None:
-                print("not understood, see docs/LABELLING.md")
-                continue
-            person = input("presented as coming from a person? y/n > ").strip().lower().startswith("y") if got and got != ["u"] else None
-            row = {"id": it["id"], "labels": got if got in ([], ["u"]) else [[c, it["params"][i - 1]["name"]] for c, i in got], "person": person}
-            with LABELS.open("a", encoding="utf-8", newline="\n") as f:  # the last line for an id counts
-                f.write(json.dumps(row) + "\n")
-            k += 1
-            break
-    print("all items are labelled")
+    srv = server()
+    url = f"http://127.0.0.1:{srv.server_port}/"
+    print(f"Labelling page: {url}\nKeep this window open while you label. Press Ctrl+C to stop.", flush=True)
+    webbrowser.open(url)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
 
 
 if __name__ == "__main__":
