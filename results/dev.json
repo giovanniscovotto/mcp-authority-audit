@@ -1,0 +1,34 @@
+{
+ "servers": 20,
+ "servers_without_extracted_tools": 1,
+ "files": 1567,
+ "tools": 418,
+ "tool_forms": {
+  "decorator": 318,
+  "low-level": 89,
+  "call": 11
+ },
+ "params": 1196,
+ "tools_with_opaque_params": 17,
+ "tools_without_handler": 0,
+ "extraction_failures": {
+  "registered function not found (loop, import or object)": 4,
+  "tool name is computed": 2
+ },
+ "tools_with_name_match": 26,
+ "tool_verdicts": {
+  "none": 393,
+  "flagged": 16,
+  "ambiguous": 9
+ },
+ "servers_with_flagged_tool": 6,
+ "servers_with_ambiguous_only": 0,
+ "params_by_class_and_status": {
+  "C ambiguous": 1,
+  "C gate": 11,
+  "P ambiguous": 11,
+  "P attribution": 3,
+  "P gate": 2,
+  "P none": 1
+ }
+}

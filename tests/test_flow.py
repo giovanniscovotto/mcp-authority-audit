@@ -62,6 +62,15 @@ def handle(args):
     drop(args)
 
 @mcp.tool()
+async def threaded(x, force=False):
+    return await asyncio.to_thread(_pay, x, force)
+
+def _pay(x, force):
+    if seen(x) and not force:
+        return "duplicate"
+    bank.transfer(x)
+
+@mcp.tool()
 def odd_name(yes: Annotated[bool, "True only when the user has approved this"] = False):
     if yes:
         send_mail()
@@ -75,10 +84,10 @@ class Flow(unittest.TestCase):
         self.assertEqual(got, {
             "delete_repo": [("C", "gate")], "push": [("C", "ambiguous")], "approve": [("C", "attribution")],
             "read_file": [("P", "gate")], "get_user": [("P", "ambiguous")], "one_level": [("C", "gate")],
-            "wipe": [("T", "gate")], "unused": [("P", "none")], "low": [("C", "gate")], "odd_name": [("C", "gate")]})
+            "wipe": [("T", "gate")], "unused": [("P", "none")], "low": [("C", "gate")], "odd_name": [("C", "gate")], "threaded": [("C", "gate")]})
 
     def test_names(self):
-        for name, cls in {"by": "P", "sort_by": None, "approved_by": "C", "entry.by": "P", "confirm_token": "T", "tenant_id": "P",
+        for name, cls in {"by": "P", "sort_by": None, "due_by": None, "decision_maker": "P", "approved_by": "C", "entry.by": "P", "confirm_token": "T", "tenant_id": "P",
                           "assignee": None, "dry_run": None, "force": "C", "user_confirmed": "C", "created_by": "P", "query": None}.items():
             self.assertEqual(name_class(name), cls, name)
 

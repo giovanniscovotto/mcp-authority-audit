@@ -63,7 +63,7 @@ class Repo:
         self.functions, self.classes, self.constants = defaultdict(list), defaultdict(list), defaultdict(list)
         for path, text in files.items():
             try:
-                self.trees[path] = ast.parse(text)
+                self.trees[path] = ast.parse(text.removeprefix("\ufeff"))
             except (SyntaxError, ValueError, RecursionError) as e:
                 self.failures.append({"file": path, "line": getattr(e, "lineno", 0) or 0, "reason": "file does not parse"})
         for path, tree in self.trees.items():
@@ -81,7 +81,7 @@ class Repo:
     @classmethod
     def from_zip(cls, path):
         with zipfile.ZipFile(path) as z:
-            return cls({n: z.read(n).decode("utf-8", errors="replace") for n in z.namelist()})
+            return cls({n: z.read(n).decode("utf-8", errors="replace") for n in z.namelist() if not n.startswith("build/")})
 
     def pick(self, table, name, path):
         """The definition in the same file, else the only one in the repository, else None."""
@@ -164,8 +164,11 @@ class Repo:
         props, reason = self.constant(keys["properties"], path), None
         if not isinstance(props, ast.Dict):
             return [], "properties are not a literal"
-        out = []
+        out, pairs = [], []
         for k, v in zip(props.keys, props.values):
+            spread = self.constant(v, path) if k is None else None
+            pairs += zip(spread.keys, spread.values) if isinstance(spread, ast.Dict) else [(k, v)]
+        for k, v in pairs:
             name = const(k) if k is not None else None
             if name is None:
                 reason = "properties use unpacking or computed names"
@@ -214,7 +217,11 @@ class Repo:
                     elif isinstance(target, ast.Name) and target.id == "tool" and "tool" in mcp_names:
                         out.append(self.from_function(path, fn, "decorator", call))
                     elif re.search(r"(^|_)(mcp|tool)s?($|_)", last_name(target)) and last_name(target) not in ("list_tools", "call_tool", "tool"):
-                        self.fail(path, fn, "custom tool decorator")
+                        made = self.pick(self.functions, last_name(target), path)
+                        if made and any(isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr in ("add_tool", "tool") for c in ast.walk(made[1])):
+                            out.append(self.from_function(path, fn, "decorator", call))
+                        else:
+                            self.fail(path, fn, "custom tool decorator")
             for n in ast.walk(tree):
                 if isinstance(n, ast.Call) and id(n) not in decorators:
                     self.registration(path, n, out, inner)
@@ -246,6 +253,12 @@ class Repo:
             return None
         if isinstance(target, ast.Lambda):
             return self.fail(path, n, "tool is a lambda")
+        for loop in (x for x in ast.walk(self.trees[path]) if isinstance(x, ast.For) and x.lineno <= n.lineno <= x.end_lineno):
+            items = getattr(self.constant(loop.iter, path), "elts", [])
+            hits = [self.pick(self.functions, last_name(e), path) for e in items]
+            if last_name(loop.target) == last_name(target) and hits and all(hits):  # for f in (a, b): mcp.tool()(f)
+                out += [self.from_function(p, fn, form) for p, fn in hits]
+                return None
         hit = self.pick(self.functions, last_name(target), path) if last_name(target) else None
         if not hit:
             return self.fail(path, n, "registered function not found (loop, import or object)")
@@ -273,7 +286,9 @@ class Repo:
             self.fail(path, n, reason)
         desc = const(self.constant(keys["description"], path)) if "description" in keys else ""
         t = Tool(name, path, n.lineno, "low-level", desc or "", params, notes=[reason] if reason else [])
-        t.handler, t.handler_file = self.handler_of(name, path) or (None, "")
+        beside = next((keys[k] for k in ("_handler", "handler", "func", "function", "fn", "callback") if k in keys), None)
+        hit = self.pick(self.functions, last_name(beside), path) if beside is not None and last_name(beside) else None
+        t.handler, t.handler_file = (hit[1], hit[0]) if hit else self.handler_of(name, path) or (None, "")
         if t.handler is None:
             t.notes.append("handler not found")
         out.append(t)

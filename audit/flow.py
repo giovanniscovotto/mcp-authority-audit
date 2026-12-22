@@ -21,12 +21,13 @@ NAME_C = re.compile(r"^((user|human|is|pre|has|skip|require|auto|i)_)?(confirm\w
 NAME_P = re.compile(r"^(by|user|user_?id|user_?name|user_email|uid|actor\w*|role|tenant\w*|org_?id|organization_id|account_?id|agent(_id|_name)?|"
                     r"owner\w*|author\w*|requester\w*|caller\w*|sender\w*|from_(user|agent|email|address)|principal|identity|as_user|"
                     r"on_behalf_of|impersonat\w*|member_id|customer_id|reviewer\w*|operator\w*|"
-                    r"(?!(sort|order|group|filter|split|search|partition|rank|step|divide|limit)(ed|ing)?_by)\w+_by)$")
+                    r"decision_maker|submitter\w*|"
+                    r"(?!(sort|order|group|filter|split|search|partition|rank|step|divide|limit|due|schedul|expire)(ed|ing|s)?_by)\w+_by)$")
 # flow also reads the parameter's own description, so a consent flag called `yes` can be found
 DESC_C = re.compile(r"(human|user|operator|person)\b.{0,40}\b(approv|confirm|consent|agree)|must be true|set (this )?to true to (confirm|proceed)", re.I)
 DESC_P = re.compile(r"on behalf of|who (is (calling|making)|approved|requested|made|performed)|acting (as|user)|(your|current|calling) (user|agent|tenant)", re.I)
 
-WHO = re.compile(r"^(by|\w+_by|by_\w+|author|actor|approver|reviewer|requester|sender|performed_as|decided_by)$")
+WHO = re.compile(r"^(by|\w+_by|by_\w+|author|actor|approver|reviewer|requester|submitter|sender|decision_maker)$")
 AUTHZ = re.compile(r"authori[sz]e|permission|permitted|allowed|\bcan_|^can_|has_role|is_admin|is_owner|check_access|has_access|require_(role|user|admin|tenant)|verify", re.I)
 LOOKUP = re.compile(r"role|perm|account|principal|identity|(get|find|load|fetch|lookup|resolve)_(\w+_)?(user|tenant|member|agent|actor)", re.I)
 EFFECT = re.compile(r"^_?(delete|remove|destroy|drop|purge|clear|reset|send|post|put|patch|create|add|insert|update|upsert|modify|edit|set|write|save|"
@@ -140,8 +141,12 @@ class Tracker:
             self.hit("ambiguous", n, "tested, no side effect recognised")
 
     def call(self, n):
-        f = last_name(n.func)
-        args = [(None, a) for a in n.args] + [(k.arg, k.value) for k in n.keywords]
+        f, positional = last_name(n.func), n.args
+        if f in ("to_thread", "run_sync", "partial", "run_in_executor"):  # asyncio.to_thread(fn, x) is fn(x)
+            at = 1 if f == "run_in_executor" else 0
+            if len(n.args) > at and last_name(n.args[at]):
+                f, positional = last_name(n.args[at]), n.args[at + 1:]
+        args = [(None, a) for a in positional] + [(k.arg, k.value) for k in n.keywords]
         mine = [(k, a) for k, a in args if self.carries(a) or isinstance(a, (ast.Tuple, ast.List)) and any(map(self.carries, a.elts))]
         for k, _ in mine:
             if WHO.match(k or ""):
@@ -162,7 +167,7 @@ class Tracker:
             path, fn = callee
             pos = [a.arg for a in fn.args.posonlyargs + fn.args.args if a.arg not in ("self", "cls")]
             names, holders = set(), set()
-            for i, a in enumerate(n.args):
+            for i, a in enumerate(positional):
                 if i < len(pos):
                     (names if self.carries(a) else holders if isinstance(a, ast.Name) and a.id in self.holders else set()).add(pos[i])
             for k in n.keywords:

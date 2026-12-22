@@ -43,6 +43,22 @@ async def call_tool(name, arguments):
     elif name in ("e", "zz"):
         return 1
 HANDLERS = {"f": c}
+
+def _tool(title):
+    def register(fn):
+        mcp.add_tool(wrap(fn), title=title)
+        return fn
+    return register
+
+@_tool(title="H")
+def h(q): ...
+
+def i1(q): ...
+for fn in (i1,):
+    mcp.tool()(fn)
+
+LIMIT = {"limit": {"type": "integer"}}
+MORE = [{"name": "j", "inputSchema": {"type": "object", "properties": {"q": {}, **LIMIT}}, "_handler": i1}]
 '''
 
 
@@ -55,9 +71,10 @@ class Extract(unittest.TestCase):
         return [p.name for p in self.tools[tool].params]
 
     def test_params(self):
-        self.assertEqual(set(self.tools), {"a", "b2", "c", "d", "e", "f", "g"})
+        self.assertEqual(set(self.tools), {"a", "b2", "b", "c", "d", "e", "f", "g", "h", "i1", "j"})
         self.assertEqual(self.names("a"), ["entry.kind", "entry.by", "raw"])
         self.assertEqual(self.names("b2"), ["x"])
+        self.assertEqual(self.names("j"), ["q", "limit"])
         self.assertEqual(self.names("c"), ["confirm"])
         self.assertEqual(self.names("d"), ["id", "opts.force"])
         self.assertEqual(self.names("e"), ["kind", "by"])
@@ -69,11 +86,11 @@ class Extract(unittest.TestCase):
         self.assertTrue(all(self.tools[t].handler is not None for t in "abcdef" if t != "b"))
         self.assertIsNone(self.tools["g"].handler)
         self.assertEqual(self.tools["f"].handler.name, "c")
+        self.assertEqual(self.tools["j"].handler.name, "i1")
 
     def test_nothing_is_dropped_silently(self):
         self.assertEqual(sorted(f["reason"] for f in self.repo.failures),
-                         ["custom tool decorator", "file does not parse", "registered function not found (loop, import or object)",
-                          "schema built by a call", "tool name is computed"])
+                         ["custom tool decorator", "file does not parse", "schema built by a call", "tool built by a call", "tool name is computed"])
 
 
 if __name__ == "__main__":
