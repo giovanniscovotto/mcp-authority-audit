@@ -48,4 +48,4 @@ All made on 22 December 2026 from reading dev servers only, before any label exi
 
 - Files under a top-level `build/` folder are ignored at extraction. 1 dev server ships a built copy of its own source there, which counted its tools twice. The sample itself did not change.
 - `decision_maker` and `submitter` were added to the parameter-name regex, and `due_by`, `scheduled_by` and `expires_by` were removed from it. So the regex baseline was tuned on dev too, and only its test result is a fair estimate.
-- The extractor learned 5 more registration styles found on dev servers. For test servers only counts were looked at: tools, name matches and failure reasons. 6 of the 30 test servers gave 0 tools. They were not opened.
+- The extractor was fixed for 5 patterns found on dev servers: a byte order mark, repository-local decorators, loops over functions, unpacked properties and a handler stored next to the schema. For test servers only counts were looked at: tools, name matches and failure reasons. 6 of the 30 test servers gave 0 tools. They were not opened.
