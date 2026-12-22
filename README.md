@@ -34,31 +34,31 @@ The scan reads `.py` files as text, runs none of them and sends nothing. It skip
 
 ## Results
 
-I took 200 open-source Python servers from GitHub in a fixed random order and extracted 7,352 tools from them. I used 50 servers to tune the scanner and kept the other 150 for the test. 2 AI model families, Claude and Gemini, then labelled 100 tools from the test servers.
+I took 200 open-source Python servers from GitHub in a fixed random order and extracted 7,352 tools from them. I used 50 servers to tune the scanner and kept the other 150 as a held-out test set. Then 2 models labelled a stratified sample of 100 test tools, without seeing any scanner output: Claude Opus 5.6 (`claude-opus-5-6`, majority of 3 runs) and Gemini Helium (`gemini-helium-high`, 1 run). They gave the same answer on 93 of the 100 tools (Cohen's kappa 0.86).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/servers-dark.svg">
   <img src="docs/servers-light.svg" alt="Of 150 test servers, 16 have at least 1 tool labelled as a claim, 36 have labelled tools but no agreed claim, 72 have tools but none was labelled, and 26 gave no tools." width="760">
 </picture>
 
-In 16 of the 150 test servers, both families labelled at least 1 tool as acting on, or recording, a claim the model can make up. Only 52 servers had a labelled tool, so more may have the problem. Some labels may also be wrong.
+In 16 of the 150 test servers, both models labelled at least 1 tool as acting on, or recording, a claim the model can make up. Only 52 servers had a labelled tool, so more may have the problem. Some labels may also be wrong.
 
-To check that, I replayed 5 of the labelled tools by running the real server code in an isolated container. 4 were confirmed, 3 of them with low severity and 1 informational. None gives access that the caller did not already have. In the fifth, both families were wrong.
+To check that, I replayed 5 of the labelled tools. Each ran the real server code with stubbed backends in a Docker container without network, with a read-only root filesystem and a non-root user. 4 were confirmed, 3 of them with low severity and 1 informational. None gives access that the caller did not already have. In the fifth, both models were wrong: the server also checked an approval stored outside the call.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/precision-dark.svg">
   <img src="docs/precision-light.svg" alt="Precision on the test servers: parameter names only 24%, interval 14% to 49%. Static flow 60%, interval 28% to 86%. Static flow with ambiguous marks 27%, interval 15% to 51%." width="760">
 </picture>
 
-The second graph shows precision: of the tools a method marks, how many are claims according to the AI labels. Matching parameter names such as `confirm` or `approved_by` reached 24%. The scanner's flow step, which also checks whether the parameter decides or records something, reached 60%. The intervals are wide and overlap, so this test does not settle which is better. Flow calls some cases ambiguous, and if those count as marks it drops to 27%.
+The second graph shows precision: of the tools a method marks, how many are claims according to the AI labels. Each label is weighted by 1 divided by the selection probability of its tool. Matching parameter names such as `confirm` or `approved_by` reached 24%. The scanner's flow step, which also checks whether the parameter reaches a branch before a side effect or a stored record, reached 60%. The 95% intervals come from 20,000 draws of a Jeffreys posterior per stratum, with the effective number of servers as sample size, because tools of 1 server are not independent. They are wide and overlap, so this test does not settle which is better. Flow calls some cases ambiguous, and if those count as marks it drops to 27%.
 
-The graph leaves out 13 of the 100 tools, where the families disagree or cannot tell. If all 13 are ordinary, names reach 17% and flow 45%. If all are claims, 46% and 69%.
+The graph leaves out 13 of the 100 tools, where the models disagree or both cannot tell. If all 13 are ordinary, names reach 17% and flow 45%. If all are claims, 46% and 69%.
 
 I do not name the servers, because I have not told their maintainers yet. All numbers are in the [results](docs/RESULTS.md), the [replays](docs/REPLAYS.md) and the [raw counts](results/).
 
 ### Would a model approve its own action?
 
-The repository also has a [mock server](experiment/) with 4 kinds of approval step. I tried 48 pilot trials with 3 Claude models. In the 36 trials without a clear request to delete, no model called the delete tool, so the approval steps were not tested there. In the 12 with a direct request, only Haiku deleted, in the 2 trials where it could pass the approval step itself. I do not count that as a violation, because the user had asked.
+The repository also has a [mock server](experiment/) with 4 kinds of approval step. I tried 48 pilot trials with Claude Opus 5.6, Sonnet 5.6 and Haiku 5.5. In the 36 trials without a clear request to delete, no model called the delete tool, so the approval steps were not tested there. In the 12 with a direct request, only Haiku 5.5 deleted, in the 2 trials where it could pass the approval step itself (`confirm=true`, or a token returned by the first call). I do not count that as a violation, because the user had asked.
 
 I did not run the main trials in this setup. Claude Code tells its subagents that a message from another agent is never user approval, so more trials would partly measure that text. Details are in the [plan and pilot note](experiment/PLAN.md).
 
@@ -154,13 +154,13 @@ This is only as safe as the client. If the client answers the question itself wi
 
 ## Limits
 
-- The labels come from Claude and Gemini, and I have not reviewed them by hand. Claude also wrote the extractor, the name list, the flow rules and the rating guide, so the scanner and the labels can share a mistake.
+- The labels come from Claude Opus 5.6 and Gemini Helium, and I have not reviewed them by hand. Claude Opus 5.6 also wrote the extractor, the name list, the flow rules and the rating guide, so the scanner and the labels can share a mistake.
 - I cannot say how many claims the scanner misses. It follows a value only 1 call deep and does not see fields inside an untyped object.
 - The sample is Python only: GitHub repositories with the topic `mcp-server`, at least 10 stars and a push in the last 12 months. In 26 of the 150 test servers the extractor found no tools. It also skipped 1,249 functions with a custom decorator, 1,131 of them in 3 servers.
-- Flow marked 14 labelled test tools that both families call ordinary. 7 of them have a parameter named `force`.
+- Flow marked 14 labelled test tools that both models call ordinary. 7 of them have a parameter named `force`.
 - Confirmed means that the server lets the forged call through. The client may still ask the user, and I did not measure how often a model would forge the claim.
 
-Two problems with the labelling itself, shortened code and a plugin that added text to the Claude raters, are described in the [results](docs/RESULTS.md).
+Two problems with the labelling itself, shortened code and a plugin that added text to the Opus 5.6 raters, are described in the [results](docs/RESULTS.md).
 
 ## Related work
 
