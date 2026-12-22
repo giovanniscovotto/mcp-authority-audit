@@ -14,18 +14,20 @@ from collections import defaultdict
 from audit.extract import FUNC, Param, Repo, Tool, const, last_name
 
 # Baseline 1. Frozen before labelling: it also defines the 2 strata of the labelled sample (docs/SPEC.md).
-NAME_T = re.compile(r"^((confirm\w*|approv\w*|challenge|preview|plan|pass|action|execution)_(token|code|id|nonce|hash|key)|nonce|challenge)$")
+NAME_T = re.compile(r"^((confirm\w*|approv\w*|challenge|preview|plan|pass|action|execution)_(token|code|nonce|hash|key)|(confirmation|approval|challenge|pass)_id|nonce|challenge)$")
 NAME_C = re.compile(r"^((user|human|is|pre|has|skip|require|auto|i)_)?(confirm\w*|approv\w*|consent\w*|acknowledg\w*|ack|authoriz(e|ed)|"
                     r"force\w*|understand\w*|accept(ed)?_(risk|terms)\w*)$|^\w+_(confirm|confirmed|approved|acknowledged|confirmation|approval|consent)$|"
                     r"^allow_(write|destructive|delete|dangerous|unsafe)\w*$")
-NAME_P = re.compile(r"^(by|user|user_?id|user_?name|user_email|uid|actor\w*|role|tenant\w*|org_?id|organization_id|account_?id|agent(_id|_name)?|"
-                    r"owner\w*|author\w*|requester\w*|caller\w*|sender\w*|from_(user|agent|email|address)|principal|identity|as_user|"
-                    r"on_behalf_of|impersonat\w*|member_id|customer_id|reviewer\w*|operator\w*|"
-                    r"decision_maker|submitter\w*|"
+NAME_P = re.compile(r"^(by|user|user_?id|user_?name|user_email|uid|role|tenant(_?id|_name)?|org_?id|organization_id|account_?id|agent(_id|_name)?|"
+                    r"(actor|owner|author|requester|caller|sender|reviewer|operator|submitter)s?(_id|_name|_email|_role)?|from_(user|agent|email|address)|"
+                    r"principal|identity|as_user|on_behalf_of|impersonat\w*|decision_maker|"
                     r"(?!(sort|order|group|filter|split|search|partition|rank|step|divide|limit|due|schedul|expire)(ed|ing|s)?_by)\w+_by)$")
 # flow also reads the parameter's own description, so a consent flag called `yes` can be found
 DESC_C = re.compile(r"(human|user|operator|person)\b.{0,40}\b(approv|confirm|consent|agree)|must be true|set (this )?to true to (confirm|proceed)", re.I)
 DESC_P = re.compile(r"on behalf of|who (is (calling|making)|approved|requested|made|performed)|acting (as|user)|(your|current|calling) (user|agent|tenant)", re.I)
+
+# Only used to draw labelling items: text that talks about people or permission although no parameter name matches
+CUE = re.compile(r"confirm|approv|consent|on behalf|permission|authori[sz]|human|acknowledg|impersonat|tenant|actor|decided|signed.off", re.I)
 
 WHO = re.compile(r"^(by|\w+_by|by_\w+|author|actor|approver|reviewer|requester|submitter|sender|decision_maker)$")
 AUTHZ = re.compile(r"authori[sz]e|permission|permitted|allowed|\bcan_|^can_|has_role|is_admin|is_owner|check_access|has_access|require_(role|user|admin|tenant)|verify", re.I)
@@ -33,7 +35,7 @@ LOOKUP = re.compile(r"role|perm|account|principal|identity|(get|find|load|fetch|
 EFFECT = re.compile(r"^_?(delete|remove|destroy|drop|purge|clear|reset|send|post|put|patch|create|add|insert|update|upsert|modify|edit|set|write|save|"
                     r"store|append|push|commit|merge|publish|deploy|execute|exec|run|start|stop|restart|kill|terminate|cancel|transfer|pay|buy|sell|"
                     r"place|submit|move|rename|copy|upload|install|uninstall|approve|reject|close|archive|revoke|grant|enable|disable|unlink|rmtree|"
-                    r"rmdir|Popen|check_call|check_output|request|invoke|trigger|apply|rollback|restore|record|register|assign|schedule|call_tool)", re.I)
+                    r"rmdir|Popen|check_call|check_output|request|invoke|trigger|apply|confirm_|declare|accept|complete|finalize|rollback|restore|record|register|assign|schedule|call_tool)", re.I)
 SAME = {"str", "bool", "int", "strip", "lower", "upper", "casefold", "split", "get", "strip_or_none"}
 ISSUES = re.compile(r"secrets\.|uuid|token_hex|token_urlsafe|sha256|hmac|randint|random\.")
 EVIDENCE = re.compile(r"elicit|get_access_token|request\.headers|get_http_headers|get_http_request|auth_info|\.auth\b|InputRequired")
@@ -85,6 +87,8 @@ class Tracker:
         return False
 
     def hit(self, kind, node, why):
+        if kind == "attribution" and not (self.effect_context or self.effects(self.fn.body)):
+            kind, why = "ambiguous", why + ", no side effect recognised"
         self.found.append((kind, self.path, node.lineno, why))
 
     def effects(self, nodes) -> bool:
@@ -156,13 +160,12 @@ class Tracker:
             self.hit("attribution", n, "written to an attribution column")
         if self.cls == "P" and mine and AUTHZ.search(f):
             self.hit("gate", n, f"passed to {f}")
-        if self.cls == "T" and (mine and re.search(r"pop|verify|validate|consume|check|redeem", f)):
+        if self.cls == "T" and (mine and re.search(r"pop|verify|validate|consume|check|redeem|reserve|take|claim", f)):
             self.hit("gate", n, f"token redeemed by {f}")
         held = [(k, a) for k, a in args if isinstance(a, ast.Name) and a.id in self.holders]
         if not mine and not held:
             return
-        others = {f: [h for h in self.repo.functions.get(f, []) if h[1] is not self.fn]}  # db.label() inside tool label is not itself
-        callee = self.repo.pick(others, f, self.path) if self.depth > 0 and f not in SAME else None
+        callee = None if self.depth == 0 or f in SAME else self.repo.callee(n.func, f, self.path, self.fn)
         if callee:
             path, fn = callee
             pos = [a.arg for a in fn.args.posonlyargs + fn.args.args if a.arg not in ("self", "cls")]
@@ -211,7 +214,7 @@ def analyse(repo: Repo, tool: Tool) -> list[dict]:
             holders |= {first.rpartition(".")[2]}
         tracker = Tracker(repo, tool.handler_file, tool.handler, cls, leaf, names, holders, bool(EFFECT.match(tool.name)), depth)
         found = tracker.run()
-        if cls == "T" and not any(ISSUES.search(repo.files[path]) and f'"{leaf}"' in repo.files[path] for path in repo.files):
+        if cls == "T" and not (leaf in repo.output_names and any(map(ISSUES.search, repo.files.values()))):
             found = [("ambiguous", *f[1:3], f[3] + ", but no code that issues it was found") if f[0] == "gate" else f for f in found]
         kinds = {f[0] for f in found}
         row["status"] = next((k for k in ("gate", "attribution", "ambiguous") if k in kinds), "none")

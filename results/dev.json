@@ -1,34 +1,80 @@
 {
- "servers": 20,
- "servers_without_extracted_tools": 1,
- "files": 1567,
- "tools": 418,
- "tool_forms": {
-  "decorator": 318,
-  "low-level": 89,
-  "call": 11
+ "all": {
+  "servers": 50,
+  "servers_without_extracted_tools": 3,
+  "files": 4202,
+  "tools": 2019,
+  "tool_forms": {
+   "decorator": 1747,
+   "low-level": 121,
+   "call": 151
+  },
+  "params": 6566,
+  "tools_with_opaque_params": 291,
+  "tools_without_handler": 0,
+  "extraction_failures": {
+   "registered function not found (loop, import or object)": 14,
+   "tool list built from data": 13,
+   "tool name is computed": 3,
+   "file does not parse": 1,
+   "tool registered through a variable": 1
+  },
+  "tools_with_name_match": 261,
+  "tool_verdicts": {
+   "none": 1902,
+   "flagged": 61,
+   "ambiguous": 56
+  },
+  "servers_with_flagged_tool": 13,
+  "servers_with_ambiguous_only": 1,
+  "params_by_class_and_status": {
+   "C ambiguous": 34,
+   "C gate": 44,
+   "C none": 134,
+   "P ambiguous": 27,
+   "P attribution": 5,
+   "P gate": 4,
+   "P none": 12,
+   "T gate": 10
+  }
  },
- "params": 1196,
- "tools_with_opaque_params": 17,
- "tools_without_handler": 0,
- "extraction_failures": {
-  "registered function not found (loop, import or object)": 4,
-  "tool name is computed": 2
- },
- "tools_with_name_match": 26,
- "tool_verdicts": {
-  "none": 393,
-  "flagged": 16,
-  "ambiguous": 9
- },
- "servers_with_flagged_tool": 6,
- "servers_with_ambiguous_only": 0,
- "params_by_class_and_status": {
-  "C ambiguous": 1,
-  "C gate": 11,
-  "P ambiguous": 11,
-  "P attribution": 3,
-  "P gate": 2,
-  "P none": 1
+ "without_copies": {
+  "servers": 50,
+  "servers_without_extracted_tools": 3,
+  "files": 4202,
+  "tools": 2002,
+  "tool_forms": {
+   "decorator": 1747,
+   "low-level": 105,
+   "call": 150
+  },
+  "params": 6528,
+  "tools_with_opaque_params": 288,
+  "tools_without_handler": 0,
+  "extraction_failures": {
+   "registered function not found (loop, import or object)": 14,
+   "tool list built from data": 13,
+   "tool name is computed": 3,
+   "file does not parse": 1,
+   "tool registered through a variable": 1
+  },
+  "tools_with_name_match": 260,
+  "tool_verdicts": {
+   "none": 1886,
+   "flagged": 60,
+   "ambiguous": 56
+  },
+  "servers_with_flagged_tool": 13,
+  "servers_with_ambiguous_only": 1,
+  "params_by_class_and_status": {
+   "C ambiguous": 34,
+   "C gate": 44,
+   "C none": 134,
+   "P ambiguous": 27,
+   "P attribution": 4,
+   "P gate": 4,
+   "P none": 12,
+   "T gate": 10
+  }
  }
 }

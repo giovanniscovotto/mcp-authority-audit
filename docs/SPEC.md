@@ -56,7 +56,10 @@ Anything else is `rejected`, with the reason. The harness refuses a case where t
 
 - Gold labels are Giovanni's, made without seeing tool output. AI labels are never gold.
 - Split by server: the first 50 sampled servers are dev, the next 150 are test (amended after the Day 1 checkpoint, see [SAMPLING.md](SAMPLING.md)). Extractor, regex and flow are frozen before they run on test. The triage prompt is frozen before it runs on test.
-- About 120 tools are labelled. Selection uses 2 strata set by the parameter-name regex alone (any match, no match) with recorded selection probabilities. The regex is baseline 1 and is frozen before labelling, so later changes to `flow` do not bias the sample. Tools with no match are included so that recall can be estimated. At most 8 matching and 4 non-matching tools are taken per server, so that 1 large server does not fill the sample.
+- About 120 tools are labelled: 20 from dev, to tune the triage prompt, and 100 from test. Dev items come only from servers 21 to 50, because results of the first 20 were discussed in messages.
+- Selection uses 4 strata set by the frozen tools: flagged by flow; name match or ambiguous; no match, but the text mentions people or permission; the rest. The first strata are oversampled. Inside a stratum the items are spread over servers in equal rounds, so 1 large server cannot fill the sample. The exact selection probability of every tool is stored in a key file, and every estimate weights a label by 1 divided by that probability.
+- The labeller is told that the mix is not the natural one, and nothing about any single item. The strata, probabilities and tool results stay in files that he does not open until he has finished.
+- Recall depends on few labels in very large strata, so its interval will be wide. It is reported with the interval or not at all.
 - Compared: parameter-name regex, static flow alone, static flow plus triage. If triage does not beat static flow, that is the result.
 - Reported: precision, recall with intervals, prevalence per server and per tool, confirmed count, extraction failures, tokens.
 

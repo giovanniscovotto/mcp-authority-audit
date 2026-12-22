@@ -74,3 +74,12 @@ GitHub forks are already outside the frame. Copies that are not marked as forks 
 - Copied tool, different repositories: the same name, the same parameter names and an identical syntax tree of the handling code.
 
 The first tool of each group, in sample order, stands for the group. Prevalence is reported twice: over all servers and tools, and without copied repositories and copied tools. Labelling items are drawn from the first tool of each group, and a copy inherits its label.
+
+### Result of the amendment
+
+The walk reached 200 servers after 278 repositories. Skipped: 65 had no import of `mcp` or `fastmcp` outside the excluded paths, 9 were larger than 200 MB, 3 had an owner already in the sample, and 1 had no tool registration text. No repository was a copy of an earlier one. The first 50 are the same repositories at the same commits. SHA-256 of `private/sample.json`: `f74029a14eb5fb16295d0e7937d0578d98bed8d42ebd9065acad8c92f36e0d95`.
+
+### Freeze
+
+The commit tagged `freeze-1` holds the extractor, the parameter-name regex, the flow rules, the copy rules and the labelling design. It was made before any of them ran on the 150 test servers. They were tuned on the 50 dev servers only. On dev, 47 of 50 servers have at least 1 extracted tool. The other 3 were read: 1 generates its tools at run time, 1 builds its list from data, and 1 holds only an MCP client.
+If a crash has to be fixed after the freeze, the fix and its effect on dev are listed here.

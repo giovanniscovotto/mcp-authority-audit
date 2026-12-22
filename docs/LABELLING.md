@@ -1,6 +1,12 @@
 # Labelling guide
 
-Run `python -m audit.label`. It shows 1 tool at a time: description, numbered parameters and the code that handles the call. It never shows what the tool or the regex decided, or which stratum the item came from. Answers are saved after each item, so you can stop and continue.
+In a terminal in the project folder, run:
+
+    uv run python -m audit.label
+
+It reads `private/label_items.jsonl` and shows 1 tool at a time: description, code, the functions it calls and the numbered parameters. Answers go to `private/labels.jsonl` after each item, so you can stop with `q` and continue later with the same command. Plan about 1.5 hours for all items, at 45 seconds each.
+
+The mix of tools is not the natural one, so do not expect any particular share of `n`. Until you have finished, do not open these files: `private/label_key.json`, `private/dev.json`, `private/dev.md`, `private/test.json`, `private/test.md`.
 
 ## The question
 
