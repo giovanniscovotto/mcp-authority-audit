@@ -34,7 +34,7 @@ I took 200 open-source Python servers from GitHub in a fixed random order and ex
 | Parameter name only, such as `confirm` or `approved_by` | 24% | 14% to 49% |
 | Static flow: does the parameter decide or record something? | 60% | 28% to 86% |
 
-Precision is the share of marked tools that are claims according to AI reference labels, not human ones. It uses the 87 of 100 tools on which both model families agree. If the 13 disputed tools all count as ordinary, the values are 17% and 45%. If they all count as claims, they are 46% and 69%.
+Precision is the share of marked tools that are claims according to AI reference labels, not human ones. It uses the 87 of 100 tools on which both model families agree. If the 13 disputed tools all count as ordinary, the values are 17% and 45%. If they all count as claims, they are 46% and 69%. Flow also marks some tools as ambiguous. With those included, its precision drops to 27%, about the same as names alone.
 
 The servers are not named here, because their maintainers have not been told yet. All numbers: [results](docs/RESULTS.md), [replays](docs/REPLAYS.md), [raw counts](results/).
 
@@ -144,7 +144,7 @@ This is as good as the client. A client that answers elicitation by itself, with
 - **A plugin of mine added its text to the Claude raters.** It is about writing minimal code and does not mention the study. I found it after scoring and did not redo the labels.
 - **`force` causes false alarms.** Flow marked 14 rated test tools that both families call ordinary. A parameter named `force` is behind 7 of them.
 - **Recall is not measured.** The intervals are too wide to say how many claims the tool misses. It follows a value only 1 call deep and cannot see fields inside an untyped object.
-- **Python only**, from GitHub repositories with the topic `mcp-server` and at least 10 stars. 26 of the 150 test servers gave no tools that the extractor could read.
+- **Python only**, from GitHub repositories with the topic `mcp-server` and at least 10 stars. 26 of the 150 test servers gave no tools that the extractor could read. It also skipped 1,249 functions in the test servers that look like tools but use a custom decorator, 1,131 of them in 3 servers.
 - **A confirmed case is not a working attack.** It shows that the server lets the forged call through. The client may still ask the user first, and I did not measure how often a model would forge the claim.
 - **The experiment stopped after the pilot**, for the reason given above.
 
