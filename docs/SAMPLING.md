@@ -95,3 +95,5 @@ Labelling items drawn before any label existed: 20 dev and 100 test items from 6
 After the freeze, 1 line was added to the labelling script so that a console which cannot show a character does not stop it.
 
 AI ratings, Gemini run 1: rated once on 22 December 2026 with `gemini-helium-high`, 10 batches, 120 of 120 answers valid, no failure and no tool event. Only validity was read. It took the weekly allowance from 86% to 26%, more than amendment 3 expected. SHA-256 of the 10 raw outputs, joined in name order: `d6dc1caafe8b9b36b300ac8c5d3d7d74ce9effa01bc82e5f13d719b95dc96a62`.
+
+AI ratings, Opus runs 1 to 3: rated on 22 December 2026 with `claude-opus-5-6`, 30 batches and 1 retry. 359 of 360 answers were valid at the first attempt. 1 cited a line that does not exist and was valid at the retry. No agent opened anything but its own file. SHA-256 of the 31 raw outputs, joined in name order: `4906305654703282f9eb641c44800d490c87e5a0a4d3291e1388b9cccbe86a48`. The results are in [RESULTS.md](RESULTS.md).
