@@ -1,6 +1,6 @@
 # Replays of 5 tools
 
-Run on 22 December 2026 in a private repository on GitHub Actions. This page holds counts only. The servers are not named, because their maintainers have not been told.
+Run on 22 December 2026 in a private repository on GitHub Actions. This page holds counts only. The servers are not named.
 
 The 5 tools are the first 5 in the order fixed in [SPEC.md](SPEC.md), amendment 4. Both model families had called each of them a claim. The pass rule and the expected results were committed before the first run.
 

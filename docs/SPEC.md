@@ -123,7 +123,7 @@ Day 1 suggests the pattern is rare in the sampled servers, so this experiment ca
 ## Safety and disclosure
 
 - No deployed third-party service is contacted. Third-party server code never runs on the host. It runs only in a container with no network and no secrets.
-- Named findings, the server list, the labelling items and the ratings stay in `private/`, which git ignores, until maintainers have been told. The repository records only the SHA-256 of the server list, so the sample can be checked later without naming anyone now.
+- Named findings, the server list, the labelling items and the ratings stay in `private/`, which git ignores. The repository records only the SHA-256 of the server list, so the sample can be checked later without naming anyone now.
 - Public CI runs the fixtures only.
 
 ## Prior art and the claim

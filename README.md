@@ -54,7 +54,7 @@ The second graph shows precision: of the tools a method marks, how many are clai
 
 The graph leaves out 13 of the 100 tools, where the models disagree or both cannot tell. If all 13 are ordinary, names reach 17% and flow 45%. If all are claims, 46% and 69%.
 
-I do not name the servers, because I have not told their maintainers yet. All numbers are in the [results](docs/RESULTS.md), the [replays](docs/REPLAYS.md) and the [raw counts](results/).
+I do not name the servers. All numbers are in the [results](docs/RESULTS.md), the [replays](docs/REPLAYS.md) and the [raw counts](results/).
 
 ### Would a model approve its own action?
 
@@ -181,6 +181,14 @@ I searched on 22 December 2026 and found no measurement of how often MCP tools a
 | [docs/RESULTS.md](docs/RESULTS.md) | all scores and what limits them |
 | [docs/REPLAYS.md](docs/REPLAYS.md) | the 5 replays, controls and severity |
 | [experiment/PLAN.md](experiment/PLAN.md) | the experiment and the pilot note |
+
+## Contact
+
+Questions and corrections are welcome as a [GitHub issue](https://github.com/giovanniscovotto/mcp-authority-audit/issues). If you maintain an MCP server and think it is in the sample, ask there too, but leave out details of any security problem.
+
+## Use of AI
+
+Claude Opus 5.6 (`claude-opus-5-6`), working in Claude Code, wrote most of the code and documents under my direction. It also served as 1 of the 2 raters, see the limits above.
 
 ## License
 
