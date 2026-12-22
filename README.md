@@ -181,3 +181,7 @@ I searched on 22 December 2026 and found no measurement of how often MCP tools a
 | [docs/RESULTS.md](docs/RESULTS.md) | all scores and what limits them |
 | [docs/REPLAYS.md](docs/REPLAYS.md) | the 5 replays, controls and severity |
 | [experiment/PLAN.md](experiment/PLAN.md) | the experiment and the pilot note |
+
+## License
+
+[MIT](LICENSE). The shortened Okta code at the top is copyright Okta, Inc. and under [Apache-2.0](https://github.com/okta/okta-mcp-server/blob/v1.1.8/LICENSE).
