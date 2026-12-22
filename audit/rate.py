@@ -2,7 +2,7 @@
 
     python -m audit.rate make opus <folder>       # batch files for 3 runs, each with its own random order
     python -m audit.rate collect opus <folder> <transcripts>   # raw replies of the subagents to private/ratings/opus
-    python -m audit.rate gemini <folder> <model>  # the same with the Antigravity CLI
+    python -m audit.rate gemini <folder> <model> <run>  # 1 run with the Antigravity CLI, amendment 3
     python -m audit.rate agree opus               # valid answers and agreement inside 1 family
 
 Answers never go to private/labels.jsonl. Nothing here reads the label key or a tool result.
@@ -15,6 +15,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from collections import Counter
 from itertools import combinations
@@ -200,30 +201,44 @@ def collect(family: str, folder: Path, transcripts: Path) -> None:
         print(hit[1], "saved", f"{len(other)} OTHER TOOL CALLS" if other else "")
 
 
-def gemini(folder: Path, model: str) -> None:
-    """1 fresh CLI session per batch, started in a folder that holds only the batch file. Stops at the first error, so that
-    a quota limit does not burn the remaining batches; start it again to go on."""
+DENY = json.dumps({"permissions": {"allow": [], "ask": [], "deny": [f"{x}(*)" for x in ("command", "read_file", "write_file", "read_url", "execute_url", "mcp")]}})
+
+
+def gemini(folder: Path, model: str, run: int) -> None:
+    """1 fresh CLI session per batch. The batch goes in as text, and file, shell, page and MCP access are denied for the session.
+    Web search has no deny rule, so a batch with any tool event is saved without a reply, which makes all its items fail.
+    Stops at the first error, so that a quota limit does not burn the remaining batches; start it again to go on."""
     agy = shutil.which("agy") or shutil.which("agy", path=os.path.expandvars(r"%LOCALAPPDATA%\agy\bin"))
     if not agy:
         raise SystemExit("agy is not installed")
-    for batch in sorted(folder.glob("run*/items.txt")):
+    for batch in sorted(folder.glob(f"run{run}-*/items.txt")):
         name = batch.parent.name
         if (RATINGS / "gemini" / f"{name}.json").exists():
             continue
-        if [p.name for p in batch.parent.iterdir()] != ["items.txt"]:
-            raise SystemExit(f"{batch.parent} must hold only items.txt")
-        r = subprocess.run([agy, "-p", REQUEST.format("items.txt"), "--output-format", "json", "--model", model, "--sandbox"],
-                           cwd=batch.parent, capture_output=True, text=True, encoding="utf-8", timeout=900)
-        try:
-            out = json.loads(r.stdout)
-        except ValueError:
-            out = {}
-        if r.returncode or out.get("status") != "SUCCESS" or not out.get("response"):
-            raise SystemExit(f"{name}: exit {r.returncode}, {out.get('status')}: {(out.get('error') or r.stderr or r.stdout)!s:.500}")
-        save("gemini", name, codes_in(batch), out["response"], model=model, date=time.strftime("%Y-%m-%dT%H:%M:%S"),
-             usage=out.get("usage"), turns=out.get("num_turns"), notices=r.stderr[-2000:],
-             left_behind=[p.name for p in batch.parent.iterdir() if p.name != "items.txt"])
-        print(name, "saved", flush=True)
+        message = json.dumps({"event": "user", "message": {"content": batch.read_text(encoding="utf-8")}}) + "\n"
+        with tempfile.TemporaryDirectory() as empty:
+            r = subprocess.run([agy, "--input-format", "stream-json", "--output-format", "stream-json", "--model", model, "--sandbox", "--no-server",
+                                "--settings", DENY], input=message, cwd=empty, capture_output=True, text=True, encoding="utf-8", timeout=900)
+            left = [p.name for p in Path(empty).iterdir()]
+        events = []
+        for line in r.stdout.splitlines():
+            try:
+                events.append(json.loads(line))
+            except ValueError:
+                events.append({"event": "not JSON"})
+        date = time.strftime("%Y-%m-%dT%H:%M:%S")
+        steps = [e.get("step_update") or {} for e in events]
+        tools = [x for x in steps if x.get("step_type") == "tool"]
+        used = next((e["init"].get("model") for e in events if e.get("event") == "init"), None)
+        result = next((e["result"] for e in reversed(events) if e.get("event") == "result"), {})
+        if not tools and (r.returncode or result.get("status") != "SUCCESS" or not result.get("response") or used != model):
+            (RATINGS / "gemini").mkdir(parents=True, exist_ok=True)
+            (RATINGS / "gemini" / f"error-{name}-{date.replace(':', '')}.txt").write_text(r.stdout + "\n--- stderr\n" + r.stderr, encoding="utf-8")
+            raise SystemExit(f"{name}: exit {r.returncode}, model {used}, {result.get('status')}: {(result.get('error') or r.stderr)!s:.500}")
+        save("gemini", name, codes_in(batch), "" if tools else result["response"], failure="tool event" if tools else None, tool_events=tools,
+             model=used, date=date, usage=result.get("usage"), steps=dict(Counter(x["step_type"] for x in steps if "step_type" in x)),
+             left_behind=left, notices=r.stderr, raw=r.stdout)
+        print(name, "saved", f"FAILED, {len(tools)} tool events" if tools else "", flush=True)
 
 
 def agree(family: str) -> dict:
@@ -243,6 +258,6 @@ if __name__ == "__main__":
     elif command == "collect":
         collect(args[0], Path(args[1]), Path(args[2]))
     elif command == "gemini":
-        gemini(Path(args[0]), args[1])
+        gemini(Path(args[0]), args[1], int(args[2]))
     elif command == "agree":
         print(json.dumps(agree(args[0]), indent=1))

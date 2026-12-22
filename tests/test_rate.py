@@ -68,22 +68,34 @@ class Rate(unittest.TestCase):
                 rate.save("x", "run1-batch01", [], "")
 
 
-    def test_gemini_runner_saves_replies_and_stops_at_the_first_error(self):
-        def fake(args, cwd, **_):
+    def test_gemini_runner(self):
+        """Batch 1 is fine, batch 2 used a tool, batch 3 hits the quota. Run 2 is not started."""
+        sent = []
+
+        def fake(args, input, cwd, **_):
             self.assertIn("--sandbox", args)
             self.assertFalse(any("skip-permissions" in a for a in args))
-            ok = cwd.name == "run1-batch01"
-            out = {"status": "SUCCESS", "response": json.dumps([row()]), "num_turns": 2} if ok else {"status": "ERROR", "error": "quota"}
-            return mock.Mock(returncode=0 if ok else 1, stdout=json.dumps(out), stderr="")
+            self.assertIn("read_file(*)", json.loads(args[args.index("--settings") + 1])["permissions"]["deny"])
+            self.assertEqual(list(Path(cwd).iterdir()), [])
+            sent.append(json.loads(input)["message"]["content"])
+            out = [{"event": "init", "init": {"model": "model-x"}}]
+            if len(sent) == 2:
+                out.append({"event": "step_update", "step_update": {"step_type": "tool", "tool_name": "search_web"}})
+            out.append({"event": "result", "result": {"status": "SUCCESS", "response": json.dumps([row()])} if len(sent) < 3 else {"status": "ERROR", "error": "quota"}})
+            return mock.Mock(returncode=0 if len(sent) < 3 else 1, stdout="\n".join(map(json.dumps, out)), stderr="")
+
         with tempfile.TemporaryDirectory() as d, mock.patch.object(rate, "RATINGS", Path(d, "ratings")), \
                 mock.patch.object(rate.subprocess, "run", fake), mock.patch.object(rate.shutil, "which", lambda *a, **k: "agy"):
-            for n in (1, 2):
-                Path(d, "in", f"run1-batch0{n}").mkdir(parents=True)
-                Path(d, "in", f"run1-batch0{n}", "items.txt").write_text("===== ITEM i0000000a =====\n", encoding="utf-8")
+            for n in ("run1-batch01", "run1-batch02", "run1-batch03", "run2-batch01"):
+                Path(d, "in", n).mkdir(parents=True)
+                Path(d, "in", n, "items.txt").write_text(f"{n} \u00e6\n===== ITEM i0000000a =====\n", encoding="utf-8")
             with self.assertRaisesRegex(SystemExit, "quota"):
-                rate.gemini(Path(d, "in"), "model-x")
-            saved = [json.loads(p.read_text(encoding="utf-8")) for p in Path(d, "ratings", "gemini").iterdir()]
-            self.assertEqual([(x["name"], x["items"], x["model"], x["left_behind"]) for x in saved], [("run1-batch01", ["i0000000a"], "model-x", [])])
+                rate.gemini(Path(d, "in"), "model-x", 1)
+            self.assertEqual([x.split()[:2] for x in sent], [[f"run1-batch0{n}", "\u00e6"] for n in (1, 2, 3)])
+            saved = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(d, "ratings", "gemini").glob("run*.json"))]
+            self.assertEqual([(x["name"], x["failure"], len(x["tool_events"]), bool(x["reply"]), x["model"]) for x in saved],
+                             [("run1-batch01", None, 0, True, "model-x"), ("run1-batch02", "tool event", 1, False, "model-x")])
+            self.assertEqual(len(list(Path(d, "ratings", "gemini").glob("error-run1-batch03*"))), 1)
 
 
 if __name__ == "__main__":

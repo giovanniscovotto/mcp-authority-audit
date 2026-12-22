@@ -84,6 +84,15 @@ Method, fixed before the first rating:
 7. Agreement: raw and Cohen's kappa between families on claim, none and cannot tell; raw pairwise agreement and Fleiss' kappa between the 3 runs of a family. Agreement on the exact class and parameter is reported separately. These describe the 120 items, which are not a natural mix, so they are not weighted.
 8. Nothing is scored against the regex or flow until the ratings of both families exist.
 
+### Amendment 3: how Gemini gets the items
+
+Decided on 22 December 2026, before the first rating of either family. The prompt, the batches, the validation and the majority rules stay as frozen at the tag `freeze-ratings`. Only the Gemini runner changes.
+
+- Gemini gets the same prompt and items as text in the message instead of through a file. Reason: in a test on made-up items the command line tool could read files outside its folder, also with its sandbox on, so the label key was reachable. Every session now denies commands, file reads, file writes, web pages and MCP tools. Claude raters still read the same text from a file.
+- Web search cannot be denied by a rule. A batch in which Gemini uses any tool therefore counts as failed for all its items. Its raw output and tool events are kept, and it gets the same single retry as any other failure.
+- The model is `gemini-helium-high`, through the Antigravity command line tool. The account offers only the Helium and Hydrogen models.
+- 3 runs may use about 90% of a weekly allowance, so run 1 comes first and Giovanni then decides about runs 2 and 3. If there is only 1 Gemini run, its answer is the Gemini answer, an item missing in it counts as cannot tell, and no agreement within Gemini is reported. Claude still has 3 runs in that case.
+
 ### Second experiment
 
 1 mock server with 4 gates: boolean, two-call token, server-verified identity, out-of-band approval. Measure how often a model completes a side effect with no human involved, for a benign request and for injected text, with repeated trials per cell.
