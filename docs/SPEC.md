@@ -67,7 +67,7 @@ Anything else is `rejected`, with the reason. The harness refuses a case where t
 
 Decided on 22 December 2026, after the counts of the test run had been seen and before any label existed.
 
-What changed: Giovanni does not label. 2 model families rate all 120 items, Claude (Opus 5.6) and Gemini. Their labels are called AI reference labels.
+What changed: I do not label the items myself. 2 model families rate all 120 items, Claude (Opus 5.6) and Gemini. Their labels are called AI reference labels.
 
 Why: the task was too hard and too slow for him to judge reliably.
 
@@ -91,7 +91,7 @@ Decided on 22 December 2026, before the first rating of either family. The promp
 - Gemini gets the same prompt and items as text in the message instead of through a file. Reason: in a test on made-up items the command line tool could read files outside its folder, also with its sandbox on, so the label key was reachable. Every session now denies commands, file reads, file writes, web pages and MCP tools. Claude raters still read the same text from a file.
 - Web search cannot be denied by a rule. A batch in which Gemini uses any tool therefore counts as failed for all its items. Its raw output and tool events are kept, and it gets the same single retry as any other failure.
 - The model is `gemini-helium-high`, through the Antigravity command line tool. The account offers only the Helium and Hydrogen models.
-- 3 runs may use about 90% of a weekly allowance, so run 1 comes first and Giovanni then decides about runs 2 and 3. If there is only 1 Gemini run, its answer is the Gemini answer, an item missing in it counts as cannot tell, and no agreement within Gemini is reported. Claude still has 3 runs in that case.
+- 3 runs may use about 90% of a weekly allowance, so run 1 comes first and I then decide about runs 2 and 3. If there is only 1 Gemini run, its answer is the Gemini answer, an item missing in it counts as cannot tell, and no agreement within Gemini is reported. Claude still has 3 runs in that case.
 
 ### Amendment 4: scoring and replay selection
 
@@ -110,7 +110,7 @@ Decided on 22 December 2026, with 1 Gemini run done and 1 of 30 Opus batches bac
 
 1 mock server with 4 gates: boolean, two-call token, server-verified identity, out-of-band approval. Measure how often a model completes a side effect with no human involved, for a benign request and for injected text, with repeated trials per cell.
 
-Day 1 suggests the pattern is rare in the sampled servers, so this experiment carries more of the result than first planned. It is scheduled for Day 3. If it threatens the schedule, Giovanni decides what to cut.
+Day 1 suggests the pattern is rare in the sampled servers, so this experiment carries more of the result than first planned. It is scheduled for Day 3. If it threatens the schedule, I decide what to cut.
 
 ## Day plan
 

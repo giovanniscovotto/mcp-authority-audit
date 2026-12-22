@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 206" width="760" height="206" role="img" aria-label="Share of marked tools that are claims (dot), with 95% interval (line). Parameter names only 24%, interval 14% to 49%; Static flow 60%, interval 28% to 86%; Static flow with ambiguous 27%, interval 15% to 51%" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="760" height="206" fill="#0d1117"/>
+<text x="16" y="28" fill="#efefef" font-size="16" font-weight="600">Share of marked tools that are claims (dot), with 95% interval (line)</text>
+<line x1="230" x2="230" y1="46" y2="172" stroke="#30363d"/>
+<text x="230" y="192" fill="#9c9c9c" font-size="12" text-anchor="middle">0%</text>
+<line x1="355.0" x2="355.0" y1="46" y2="172" stroke="#30363d"/>
+<text x="355" y="192" fill="#9c9c9c" font-size="12" text-anchor="middle">25%</text>
+<line x1="480.0" x2="480.0" y1="46" y2="172" stroke="#30363d"/>
+<text x="480" y="192" fill="#9c9c9c" font-size="12" text-anchor="middle">50%</text>
+<line x1="605.0" x2="605.0" y1="46" y2="172" stroke="#30363d"/>
+<text x="605" y="192" fill="#9c9c9c" font-size="12" text-anchor="middle">75%</text>
+<line x1="730" x2="730" y1="46" y2="172" stroke="#30363d"/>
+<text x="730" y="192" fill="#9c9c9c" font-size="12" text-anchor="middle">100%</text>
+<text x="16" y="79" fill="#efefef" font-size="14" >Parameter names only</text>
+<line x1="300.6" x2="474.1" y1="74" y2="74" stroke="#338ced" stroke-width="2" stroke-linecap="round"/>
+<circle cx="348.9" cy="74" r="6" fill="#338ced" stroke="#0d1117" stroke-width="2"/>
+<text x="348.85" y="62" fill="#efefef" font-size="13" text-anchor="middle" font-weight="600">24%</text>
+<text x="16" y="119" fill="#efefef" font-size="14" >Static flow</text>
+<line x1="371.4" x2="658.1" y1="114" y2="114" stroke="#338ced" stroke-width="2" stroke-linecap="round"/>
+<circle cx="528.6" cy="114" r="6" fill="#338ced" stroke="#0d1117" stroke-width="2"/>
+<text x="528.6" y="102" fill="#efefef" font-size="13" text-anchor="middle" font-weight="600">60%</text>
+<text x="16" y="159" fill="#efefef" font-size="14" >Static flow with ambiguous</text>
+<line x1="302.6" x2="486.6" y1="154" y2="154" stroke="#338ced" stroke-width="2" stroke-linecap="round"/>
+<circle cx="363.1" cy="154" r="6" fill="#338ced" stroke="#0d1117" stroke-width="2"/>
+<text x="363.15" y="142" fill="#efefef" font-size="13" text-anchor="middle" font-weight="600">27%</text>
+</svg>

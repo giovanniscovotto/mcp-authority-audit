@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 142" width="760" height="142" role="img" aria-label="The 150 test servers. 16 at least 1 tool labelled as a claim; 36 labelled tools, no agreed claim; 72 tools found, none labelled; 26 no tools found by the extractor" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="760" height="142" fill="#0d1117"/>
+<text x="16" y="28" fill="#efefef" font-size="16" font-weight="600">The 150 test servers</text>
+<rect x="16.0" y="46" width="75.7" height="28" rx="4" fill="#338ced"/>
+<rect x="16" y="91" width="12" height="12" rx="3" fill="#338ced"/>
+<text x="36" y="102" fill="#efefef" font-size="14" ><tspan font-weight="600">16</tspan> at least 1 tool labelled as a claim</text>
+<rect x="93.7" y="46" width="172.7" height="28" rx="4" fill="#7d8590"/>
+<rect x="380" y="91" width="12" height="12" rx="3" fill="#7d8590"/>
+<text x="400" y="102" fill="#efefef" font-size="14" ><tspan font-weight="600">36</tspan> labelled tools, no agreed claim</text>
+<rect x="268.4" y="46" width="347.4" height="28" rx="4" fill="#4d5560"/>
+<rect x="16" y="115" width="12" height="12" rx="3" fill="#4d5560"/>
+<text x="36" y="126" fill="#efefef" font-size="14" ><tspan font-weight="600">72</tspan> tools found, none labelled</text>
+<rect x="617.8" y="46" width="124.2" height="28" rx="4" fill="#2b323b"/>
+<rect x="380" y="115" width="12" height="12" rx="3" fill="#2b323b"/>
+<text x="400" y="126" fill="#efefef" font-size="14" ><tspan font-weight="600">26</tspan> no tools found by the extractor</text>
+</svg>
