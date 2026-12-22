@@ -1,0 +1,4 @@
+# named findings, server list, labelling items and third-party source: see docs/SPEC.md
+private/
+.venv/
+__pycache__/
