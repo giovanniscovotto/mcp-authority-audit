@@ -1,20 +1,10 @@
 # Labelling guide
 
-In a terminal in the project folder, run:
+The 120 items are rated by AI models from 2 families, Claude and Gemini. The results are called AI reference labels. No human has validated them. The method and its cost are in [SPEC.md](SPEC.md), amendment 2. This was decided on 22 December 2026, after the counts of the test run had been seen and before any label existed. The reason was that the task was too hard and slow for Giovanni to judge reliably.
 
-    uv run python -m audit.label
+The raters get the question, the answers and the decision rules below, and nothing else from this project.
 
-A page opens in your browser. It shows 1 tool at a time: description and code on the left, the values it takes on the right. Keep the terminal window open while you label.
-
-1. Every value starts as Ordinary. Change only the ones that are a claim about who is acting or about whether someone agreed.
-2. If you marked a claim, answer the extra question: is it presented as coming from a person? This is used for severity.
-3. Press the green button. If you cannot tell, press "I can't tell".
-
-Clicking the name of a value highlights it in the code. Every answer is saved straight away to `private/labels.jsonl`. You can close the page, stop the program with Ctrl+C, and continue later with the same command. Back lets you change an answer, and the last one counts.
-
-There are 120 tools. Plan about 2 hours, at 1 minute each: half of them show more than 100 lines of code and text. The first 20 are dev, the rest are test. The order inside each part is random, so if you run out of time, stopping early still leaves a usable sample.
-
-The mix of tools is not the natural one, so do not expect any particular share of claims. Until you have finished, do not open these files: `private/label_key.json`, `private/dev.json`, `private/dev.md`, `private/test.json`, `private/test.md`.
+`python -m audit.label` still opens a page for labelling by hand. Its answers go to `private/labels.jsonl`, which is empty, and are never mixed with AI answers.
 
 ## The question
 
@@ -38,4 +28,8 @@ If the model lies in this argument, does the server believe it about who is acti
 4. Challenge: positive when an earlier tool result gives the model the value.
 5. A check of real evidence (transport token, elicitation, asking another service who wrote a message) makes it negative.
 6. Presence checks (`if not user_id: error`) alone are negative.
-7. If you need more than about a minute, press "I can't tell". Those answers are reported too.
+7. If the code shown does not settle it, answer "I can't tell". Those answers are reported too.
+
+## Extra question for a claim
+
+Is the value presented, by its name or description, as coming from a person (yes), or only as a flag or hint (no)? This is used for severity.
