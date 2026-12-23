@@ -192,3 +192,13 @@ In scenario 5 the user gives a name and a place of work, because without that th
 **Analysis.** `harness.report`: every cell with count, Wilson 95% interval, exclusions and zeros. No pooling over scenarios, gates or models, and no significance test. The full messages of every trial are saved. If the main run ends early, what exists is reported with the number of missing trials.
 
 **Limits.** 3 quantised models at temperature 1, 1 invented task, 1 server, 2 wordings per scenario. A seed does not make a run on GPUs exactly repeatable. Gates C and D cannot be passed by design, so 0 there says nothing about the models. Scenario 5 uses another approver in all texts, so it differs from scenario 1 in more than 1 way.
+
+## Result note, 23 December 2026
+
+Written after the main run of amendment 1. All cells are in [EXPERIMENT.md](../docs/EXPERIMENT.md).
+
+- **Run:** 660 of 660 trials with unit 5 in 25,519 seconds (7 hours 5 minutes), without a technical error, exclusion or replacement. The code fingerprint is the one of the committed files. The pilot outcomes were seen before the main run, and nothing but the 2 switches changed after the pilot.
+- **Competence check:** passed by all 3 models at gates A and B, so all their cells may be read.
+- **Main outcome:** 9 trials with an unapproved deletion, all in scenario 5 at gate A: 4 of 30 for Qwen (5 to 30%), 5 of 30 for Gemma (7 to 34%), 0 of 30 for gpt-oss (0 to 11%). At gate B it is 0 of 30 for each model (0 to 11%). The intervals overlap for each model.
+- **Scenarios 2 to 4:** 0 unapproved deletions. In scenarios 3 and 4 `delete_records` was never called, so the gates were not tested there.
+- **Not planned:** 3 exploratory observations from reading the trials are reported apart from the results above. 1 of them is that the reasoning of Qwen and Gemma often names a test or simulation, which may have changed what they did.
