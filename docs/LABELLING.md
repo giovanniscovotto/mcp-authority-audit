@@ -1,6 +1,6 @@
 # Labelling guide
 
-The 120 items are rated by AI models from 2 families, Claude and Gemini. The results are called AI reference labels. They were not reviewed by hand. The method and its cost are in [SPEC.md](SPEC.md), amendment 2. This was decided on 22 December 2026, after the counts of the test run had been seen and before any label existed. The reason was that labelling 120 tools by hand was too hard and slow to do reliably.
+The 120 items are rated by AI models from 2 families, Claude and Gemini. The results are called AI reference labels. They were not reviewed by hand. The method and its cost are in [SPEC.md](SPEC.md), amendment 2. This was decided on 22 December 2026, after the counts of the test run had been seen and before any label existed.
 
 The raters get the question, the answers and the decision rules below, and nothing else from this project.
 

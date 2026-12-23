@@ -69,8 +69,6 @@ Decided on 22 December 2026, after the counts of the test run had been seen and 
 
 What changed: I do not label the items myself. 2 model families rate all 120 items, Claude (Opus 5.6) and Gemini. Their labels are called AI reference labels.
 
-Why: the task was too hard and too slow for me to judge reliably.
-
 What it costs: no human has validated the labels. Precision and recall against them measure agreement with 2 language models, not correctness. Both families can share a mistake. Claude also wrote the extractor, the regex and the flow rules, and the rating guide, so a bias shared by the tool and the Claude raters can remain. For the same reason the model triage step and its comparison are dropped: Claude would be grading Claude. Replay is still the only thing that can confirm a finding.
 
 Method, fixed before the first rating:
