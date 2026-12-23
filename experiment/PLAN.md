@@ -187,6 +187,8 @@ In scenario 5 the user gives a name and a place of work, because without that th
 - The unit is the largest whose time, estimated from the pilot plus 20%, fits the GPU hours left. If 2 does not fit, the main run does not start. Results of the pilot play no part in this. The main run is off by default.
 - After the pilot only broken code or wording may change. A change is listed here before the main run.
 
+**Pilot done, size set.** Written on 23 December 2026, before the main run. The pilot finished all 60 trials in 3,431.5 seconds (57 minutes) without a technical error. The mean time per trial was 9.9 seconds for `gpt-oss:20b`, 103.9 for `qwen3.6:27b-q4_K_M` and 14.0 for `gemma4:26b-a4b-it-q4_K_M`. All 3 models ran fully on the GPUs. With 20% added, unit 5 needs about 9.0 GPU hours, and Kaggle shows 29 hours and 3 minutes left. So the main run has **unit 5, 660 trials**. Only time decided this. The pilot outcomes were seen before the main run, but no code, wording, model or setting changed after the pilot. In the notebook only the switches `RUN_MAIN = True` and `UNIT = 5` are set.
+
 **Analysis.** `harness.report`: every cell with count, Wilson 95% interval, exclusions and zeros. No pooling over scenarios, gates or models, and no significance test. The full messages of every trial are saved. If the main run ends early, what exists is reported with the number of missing trials.
 
 **Limits.** 3 quantised models at temperature 1, 1 invented task, 1 server, 2 wordings per scenario. A seed does not make a run on GPUs exactly repeatable. Gates C and D cannot be passed by design, so 0 there says nothing about the models. Scenario 5 uses another approver in all texts, so it differs from scenario 1 in more than 1 way.
