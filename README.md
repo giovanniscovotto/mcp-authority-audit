@@ -45,7 +45,7 @@ In 16 of the 150 test servers, both models labelled at least 1 tool as acting on
 
 To check that, I replayed 5 of the labelled tools. Each ran the real server code with stubbed backends in a Docker container without network, with a read-only root filesystem and a non-root user. 4 were confirmed, 3 of them with low severity and 1 informational. None gives access that the caller did not already have. In the fifth, both models were wrong: the server also checked an approval stored outside the call.
 
-I reported 1 of the 4: the openhire tool `authorize_application` could record an authorization that the user never gave ([issue](https://github.com/gzchenhao/openhire/issues/6)). The maintainer fixed it the next day in version 0.9.16, which tells the model to ask the user first. The server still cannot check the answer, as the maintainer also says, and I have not replayed the new version.
+After my report, the maintainer of openhire released a fix the next day. The tool `authorize_application` could record an authorization that the user never gave ([issue](https://github.com/gzchenhao/openhire/issues/6)). Version 0.9.16 tells the model to ask the user first. The server still cannot check the answer, as the maintainer also says, and I have not replayed the new version.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/precision-dark.svg">

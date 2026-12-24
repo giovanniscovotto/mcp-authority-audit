@@ -40,7 +40,7 @@ The 5 tools are the first 5 in the order fixed in [SPEC.md](SPEC.md), amendment 
 
 Added on 24 December 2026. The counts and the severity above do not change.
 
-I reported 1 of the 4 confirmed cases on 23 December 2026: `authorize_application` in openhire 0.9.15 ([issue](https://github.com/gzchenhao/openhire/issues/6)). The model sets `authorized=true` itself, and nothing told it to ask the user first. The maintainer confirmed this and released 0.9.16 on 24 December 2026 ([commit](https://github.com/gzchenhao/openhire/commit/6f05a6c4)).
+On 23 December 2026 I reported `authorize_application` in openhire 0.9.15 to its maintainer ([issue](https://github.com/gzchenhao/openhire/issues/6)). It is among the confirmed cases above. The model sets `authorized=true` itself, and nothing told it to ask the user first. The maintainer confirmed this and released 0.9.16 on 24 December 2026 ([commit](https://github.com/gzchenhao/openhire/commit/6f05a6c4)).
 
 - **What the fix changes:** the tool description, the server instructions, a prompt and the refusal text now say to ask the user first. A test pins that wording.
 - **What it does not change:** the server still cannot check that the user agreed, as the maintainer also says. I have not replayed 0.9.16. A replay would probably still confirm the case, because it sends the forged call directly.
