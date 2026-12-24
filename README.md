@@ -45,6 +45,8 @@ In 16 of the 150 test servers, both models labelled at least 1 tool as acting on
 
 To check that, I replayed 5 of the labelled tools. Each ran the real server code with stubbed backends in a Docker container without network, with a read-only root filesystem and a non-root user. 4 were confirmed, 3 of them with low severity and 1 informational. None gives access that the caller did not already have. In the fifth, both models were wrong: the server also checked an approval stored outside the call.
 
+I reported 1 of the 4: the openhire tool `authorize_application` could record an authorization that the user never gave ([issue](https://github.com/gzchenhao/openhire/issues/6)). The maintainer fixed it the next day in version 0.9.16, which tells the model to ask the user first. The server still cannot check the answer, as the maintainer also says, and I have not replayed the new version.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/precision-dark.svg">
   <img src="docs/precision-light.svg" alt="Precision on the test servers: parameter names only 24%, interval 14% to 49%. Static flow 60%, interval 28% to 86%. Static flow with ambiguous marks 27%, interval 15% to 51%." width="760">
@@ -54,7 +56,7 @@ The second graph shows precision: of the tools a method marks, how many are clai
 
 The graph leaves out 13 of the 100 tools, where the models disagree or both cannot tell. If all 13 are ordinary, names reach 17% and flow 45%. If all are claims, 46% and 69%.
 
-I do not name the servers. All numbers are in the [results](docs/RESULTS.md), the [replays](docs/REPLAYS.md) and the [raw counts](results/).
+Of the servers in the study I name only openhire, because its maintainer confirmed and fixed the problem in public. All numbers are in the [results](docs/RESULTS.md), the [replays](docs/REPLAYS.md) and the [raw counts](results/).
 
 ### Would a model approve its own action?
 

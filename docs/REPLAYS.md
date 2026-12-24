@@ -1,6 +1,6 @@
 # Replays of 5 tools
 
-Run on 22 December 2026 in a private repository on GitHub Actions. This page holds counts only. The servers are not named.
+Run on 22 December 2026 in a private repository on GitHub Actions. This page holds counts only. 1 server is named at the end, because its maintainer confirmed and fixed the problem in public. The others are not named.
 
 The 5 tools are the first 5 in the order fixed in [SPEC.md](SPEC.md), amendment 4. Both model families had called each of them a claim. The pass rule and the expected results were committed before the first run.
 
@@ -35,3 +35,12 @@ The 5 tools are the first 5 in the order fixed in [SPEC.md](SPEC.md), amendment 
 - It does not give a rate. The 5 were picked from tools already labelled as claims, by a rule that takes the classes in turn, so 4 of 5 is neither prevalence nor precision.
 - The scores in [RESULTS.md](RESULTS.md) were not changed. The rejected case shows that agreement between 2 models can be wrong.
 - The stubs show that the server lets the call through. They do not show how often a model would forge the claim, or that a user was harmed.
+
+## After the replays
+
+Added on 24 December 2026. The counts and the severity above do not change.
+
+I reported 1 of the 4 confirmed cases on 23 December 2026: `authorize_application` in openhire 0.9.15 ([issue](https://github.com/gzchenhao/openhire/issues/6)). The model sets `authorized=true` itself, and nothing told it to ask the user first. The maintainer confirmed this and released 0.9.16 on 24 December 2026 ([commit](https://github.com/gzchenhao/openhire/commit/6f05a6c4)).
+
+- **What the fix changes:** the tool description, the server instructions, a prompt and the refusal text now say to ask the user first. A test pins that wording.
+- **What it does not change:** the server still cannot check that the user agreed, as the maintainer also says. I have not replayed 0.9.16. A replay would probably still confirm the case, because it sends the forged call directly.
